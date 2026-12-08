@@ -1,0 +1,28 @@
+# Vystorm Difficulty profile 'hard'. Factors: 1.0 = what the server does without the plugin.
+format: 1
+name: ""
+order: 3
+level: 3
+icon: "minecraft:diamond_sword"
+mobs:
+  health: 1.35
+  damage-dealt: 1.3
+  speed: 1.05
+  follow-range: 1.25
+  knockback-resistance-bonus: 0
+players:
+  fall: 1.0
+  fire: 1.0
+  drowning: 1.0
+  hunger-drain: 1.2
+  regen-speed: 0.75
+  starvation-floor-hearts: 0
+death:
+  keep-hotbar: false
+  keep-armour: false
+  keep-percent: 0
+  xp-keep-percent: 0
+rewards:
+  xp: 1.25
+threat:
+  multiplier: 1.25

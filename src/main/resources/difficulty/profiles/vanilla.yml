@@ -1,0 +1,6 @@
+# Vystorm Difficulty profile 'vanilla': changes nothing. Every world starts with it; it cannot be deleted.
+format: 1
+name: ""
+order: 0
+level: 2
+icon: "minecraft:grass_block"

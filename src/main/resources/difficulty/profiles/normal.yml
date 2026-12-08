@@ -1,0 +1,6 @@
+# Vystorm Difficulty profile 'normal': the same values as vanilla, offered as a choice in the menu.
+format: 1
+name: ""
+order: 2
+level: 2
+icon: "minecraft:iron_sword"

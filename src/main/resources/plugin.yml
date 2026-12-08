@@ -1,0 +1,203 @@
+name: VystormControl
+version: '${version}'
+main: at.esoren.vystormcontrol.ControlPlugin
+api-version: '1.20.6'
+author: Esoren
+depend: [vystorm_core]
+softdepend: [VystormWorlds, VystormPortals, VystormDifficulty, VystormChat]
+website: https://vystorm.net
+description: "Admin menus for vanilla commands (game rules per world, time, weather, difficulty, world border and spawn; per player game mode, teleport, spawn point, give item, effects, enchant, attributes, summon, XP, recipes, advancements, clear, kill, kick, ban with duration and whitelist; for the server whitelist, ban list, saves, datapacks, tick, forceload, idle timeout and an info card; with a log) and difficulty per player: every player chooses their own difficulty with /difficulty, with keep inventory as a personal option."
+permissions:
+  vystormcontrol.player.*:
+    description: Every action of the player page (also needs the vanilla node of each command).
+    default: op
+    children:
+      vystormcontrol.player.gamemode: true
+      vystormcontrol.player.teleport: true
+      vystormcontrol.player.spectate: true
+      vystormcontrol.player.spawnpoint: true
+      vystormcontrol.player.xp: true
+      vystormcontrol.player.give: true
+      vystormcontrol.player.effect: true
+      vystormcontrol.player.enchant: true
+      vystormcontrol.player.attribute: true
+      vystormcontrol.player.summon: true
+      vystormcontrol.player.recipe: true
+      vystormcontrol.player.advancement: true
+      vystormcontrol.player.clear: true
+      vystormcontrol.player.kill: true
+      vystormcontrol.player.spreadplayers: true
+      vystormcontrol.player.transfer: true
+  vystormcontrol.player.gamemode:
+    description: Change a player's game mode (also needs minecraft.command.gamemode).
+    default: op
+  vystormcontrol.player.teleport:
+    description: Go to a player, bring a player here, teleport a player to a spot or to the world spawn, and the "teleport me there" of Locate (also needs minecraft.command.teleport).
+    default: op
+  vystormcontrol.player.spectate:
+    description: Spectate a player (also needs minecraft.command.spectate and minecraft.command.gamemode).
+    default: op
+  vystormcontrol.player.spawnpoint:
+    description: Set a player's spawn point (also needs minecraft.command.spawnpoint).
+    default: op
+  vystormcontrol.player.xp:
+    description: Set a player's level (also needs minecraft.command.xp).
+    default: op
+  vystormcontrol.player.give:
+    description: Give a player items through Core's item picker; more than 10 stacks ask once more (also needs minecraft.command.give).
+    default: op
+  vystormcontrol.player.effect:
+    description: See a player's effects, add one, lengthen or shorten one, remove one or clear all (also needs minecraft.command.effect).
+    default: op
+  vystormcontrol.player.enchant:
+    description: Add or remove enchantments on the item in a player's main hand, within each enchantment's own rules (also needs minecraft.command.enchant).
+    default: op
+  vystormcontrol.player.attribute:
+    description: See and set the base value of a player's common attributes (also needs minecraft.command.attribute).
+    default: op
+  vystormcontrol.player.summon:
+    description: Summon one entity at your position or at the player's (also needs minecraft.command.summon).
+    default: op
+  vystormcontrol.player.recipe:
+    description: Give or take every recipe (also needs minecraft.command.recipe).
+    default: op
+  vystormcontrol.player.advancement:
+    description: Grant or revoke every advancement (also needs minecraft.command.advancement).
+    default: op
+  vystormcontrol.player.clear:
+    description: Clear a player's items (also needs minecraft.command.clear).
+    default: op
+  vystormcontrol.player.kill:
+    description: Kill a player (also needs minecraft.command.kill).
+    default: op
+  vystormcontrol.moderation.*:
+    description: Kick, ban, unban and whitelist on the player page, the whitelist and ban list pages of the Server menu, IP bans (also needs the vanilla node of each command).
+    default: op
+    children:
+      vystormcontrol.moderation.kick: true
+      vystormcontrol.moderation.ban: true
+      vystormcontrol.moderation.pardon: true
+      vystormcontrol.moderation.whitelist: true
+      vystormcontrol.moderation.banlist: true
+      vystormcontrol.moderation.ip: true
+  vystormcontrol.moderation.kick:
+    description: Kick a player (also needs minecraft.command.kick).
+    default: op
+  vystormcontrol.moderation.ban:
+    description: Ban a player, also for 1 hour, 1 day or 7 days, and change the expiry of a ban, through the server's ban list (also needs minecraft.command.ban).
+    default: op
+  vystormcontrol.moderation.pardon:
+    description: Unban a player (also needs minecraft.command.pardon).
+    default: op
+  vystormcontrol.moderation.whitelist:
+    description: Put a player on or off the whitelist, switch the whitelist and its enforcing on or off (also needs minecraft.command.whitelist).
+    default: op
+  vystormcontrol.moderation.banlist:
+    description: See the ban list page of the Server menu (also needs minecraft.command.banlist).
+    default: op
+  vystormcontrol.moderation.ip:
+    description: See IP bans (masked) and unban them or change their expiry, always with a confirm (also needs minecraft.command.banlist, minecraft.command.pardon-ip or minecraft.command.ban-ip).
+    default: op
+  vystormcontrol.server.*:
+    description: Every page of the Server menu except whitelist and bans (those are moderation); also needs the vanilla node of each command.
+    default: op
+    children:
+      vystormcontrol.server.save: true
+      vystormcontrol.server.datapack: true
+      vystormcontrol.server.tick: true
+      vystormcontrol.server.forceload: true
+      vystormcontrol.server.idle: true
+      vystormcontrol.server.info: true
+      vystormcontrol.server.seed: true
+      vystormcontrol.server.function: true
+      vystormcontrol.server.broadcast: true
+  vystormcontrol.server.save:
+    description: Save now and switch autosave per world (also needs minecraft.command.save-all, minecraft.command.save-on or minecraft.command.save-off).
+    default: op
+  vystormcontrol.server.datapack:
+    description: See the datapacks and enable or disable one on Paper (also needs minecraft.command.datapack).
+    default: op
+  vystormcontrol.server.tick:
+    description: Freeze, step, rate and sprint of the game ticks (also needs minecraft.command.tick).
+    default: op
+  vystormcontrol.server.forceload:
+    description: Forced chunks per world, add and remove (also needs minecraft.command.forceload).
+    default: op
+  vystormcontrol.server.idle:
+    description: Set the idle timeout (also needs minecraft.command.setidletimeout).
+    default: op
+  vystormcontrol.server.info:
+    description: See the info card of the Server menu (version, players, worlds, TPS).
+    default: op
+  vystormcontrol.server.seed:
+    description: See the world seed on the info card (also needs minecraft.command.seed).
+    default: op
+  vystormcontrol.dashboard:
+    description: Set by Vystorm Control itself for everyone who may use one of its pages, so its module shows in /vadmin; do not give it by hand.
+    default: false
+  vystormcontrol.world.*:
+    description: Every page of the World menu.
+    default: op
+    children:
+      vystormcontrol.world.rules: true
+      vystormcontrol.world.time: true
+      vystormcontrol.world.daylength: true
+      vystormcontrol.world.weather: true
+      vystormcontrol.world.lightning: true
+      vystormcontrol.world.difficulty: true
+      vystormcontrol.world.border: true
+      vystormcontrol.world.spawn: true
+      vystormcontrol.world.locate: true
+      vystormcontrol.world.place: true
+      vystormcontrol.world.entities: true
+  vystormcontrol.world.rules:
+    description: Change game rules in the menu (also needs minecraft.command.gamerule).
+    default: op
+  vystormcontrol.world.time:
+    description: Set the time, day and moon phase, stop the clock, keep worlds in step (also needs minecraft.command.time; the clock, sleeping and phantoms need minecraft.command.gamerule).
+    default: op
+  vystormcontrol.world.daylength:
+    description: Set the day and night length of a world (also needs minecraft.command.time).
+    default: op
+  vystormcontrol.world.weather:
+    description: Set and lock the weather, thunder, own weather lengths and remaining time (also needs minecraft.command.weather; the weather cycle and fire need minecraft.command.gamerule).
+    default: op
+  vystormcontrol.world.lightning:
+    description: Strike lightning on the Weather page, with or without damage and fire (also needs minecraft.command.summon).
+    default: op
+  vystormcontrol.world.difficulty:
+    description: Set a world's vanilla difficulty (also needs minecraft.command.difficulty).
+    default: op
+  vystormcontrol.world.border:
+    description: World border size, centre, warning and damage (also needs minecraft.command.worldborder).
+    default: op
+  vystormcontrol.world.spawn:
+    description: World spawn and the default game mode (also needs minecraft.command.setworldspawn or minecraft.command.defaultgamemode).
+    default: op
+  vystormcontrol.world.locate:
+    description: Find the nearest structure or biome on the World menu's Locate page (also needs minecraft.command.locate).
+    default: op
+  vystormcontrol.world.place:
+    description: Place a structure through vanilla's /place on the Locate page, always with a confirm (also needs minecraft.command.place).
+    default: op
+  vystormcontrol.world.entities:
+    description: Count and remove entities by type on the World menu's Entities page, always with a confirm; players are never removed (also needs minecraft.command.kill).
+    default: op
+  vystormcontrol.player.spreadplayers:
+    description: Spread chosen players around a centre, always with a confirm (also needs minecraft.command.spreadplayers).
+    default: op
+  vystormcontrol.player.transfer:
+    description: Send a player to a server of the config list transfer.targets, always with a confirm (also needs minecraft.command.transfer).
+    default: op
+  vystormcontrol.server.function:
+    description: Run or schedule a datapack function on the Server menu's Functions page, always with a confirm (also needs minecraft.command.function or minecraft.command.schedule).
+    default: op
+  vystormcontrol.server.broadcast:
+    description: Send a title, subtitle or action bar line to all players (with a confirm) or the players of one world (also needs minecraft.command.title).
+    default: op
+  vystormcontrol.log:
+    description: Read the log of menu actions (/vcontrol log and the Log page).
+    default: op
+  vystormcontrol.notify:
+    description: Get the grey staff note when someone changes something through the menu.
+    default: op

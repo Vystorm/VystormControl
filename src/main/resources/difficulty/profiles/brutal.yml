@@ -1,0 +1,28 @@
+# Vystorm Difficulty profile 'brutal'. Factors: 1.0 = what the server does without the plugin.
+format: 1
+name: ""
+order: 4
+level: 4
+icon: "minecraft:netherite_sword"
+mobs:
+  health: 1.8
+  damage-dealt: 1.7
+  speed: 1.12
+  follow-range: 1.6
+  knockback-resistance-bonus: 0.25
+players:
+  fall: 1.25
+  fire: 1.25
+  drowning: 1.0
+  hunger-drain: 1.5
+  regen-speed: 0.5
+  starvation-floor-hearts: 0
+death:
+  keep-hotbar: false
+  keep-armour: false
+  keep-percent: 0
+  xp-keep-percent: 0
+rewards:
+  xp: 1.6
+threat:
+  multiplier: 1.5

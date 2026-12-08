@@ -1,0 +1,126 @@
+# Vystorm Control: admin menus for vanilla commands. /vcontrol opens the menu.
+# Every action needs the plugin's own permission AND the vanilla one (minecraft.command.<command>), so the menu
+# never allows more than typing the command. A permission that is set (also negated) decides, also for an op;
+# one that is not set counts for ops only.
+
+# Pages a viewer may not use: true = hidden, false = shown greyed out with the missing permission.
+hide-denied: true
+
+log:
+  # Months of plugins/VystormControl/log/<yyyy-MM>.log kept; older months move to log/old/ at start.
+  keep-months: 12
+  # Delete archived monthly logs older than this total age in months. Zero keeps archives indefinitely.
+  archive-months: 0
+  # Send the grey staff note (like vanilla's admin command note) to players with vystormcontrol.notify,
+  # in worlds where the game rule log_admin_commands is on.
+  staff-note: true
+
+# Read Vystorm Worlds' settings (read only): worlds it manages show "managed by Vystorm Worlds" and open its menu.
+worlds-link: true
+
+# Day length per world (/vcontrol world > Time): Control runs the clock itself in worlds with a day or night length
+# other than vanilla's 10 + 10 minutes (the game rule advance_time stays off there; sleeping still skips the night).
+# Off: every world runs at vanilla speed again; the chosen lengths stay saved in data/day-length.yml.
+day-length: true
+
+# The player page's Transfer tile sends a player to another server with vanilla's transfer packet (Minecraft 1.20.5+;
+# the other server needs accepts-transfers=true in its server.properties). Only the servers listed here can be chosen;
+# the tile is hidden while the list is empty. One line each: "Name = host:port" or "host:port" (port 25565 if left out).
+# Example:
+#   targets:
+#     - "Lobby = lobby.example.net:25565"
+#     - "survival.example.net"
+transfer:
+  targets: []
+
+# ---- Difficulty per player (the part that was the plugin Vystorm Difficulty)
+# Every player chooses their own difficulty with /vdifficulty. A fresh install changes nothing in the game until a player
+# chooses a profile or an admin gives a world a base profile (/vdifficulty admin or /vdifficulty world). The vanilla
+# command stays reachable as /minecraft:difficulty.
+#
+# Profiles live in plugins/VystormControl/difficulty/profiles/<id>.yml, the world settings in difficulty/worlds.yml,
+# the players' choices in difficulty/data/players.json. On the first start a plugins/VystormDifficulty/ folder is copied
+# once (the old folder is left as it is). While the plugin VystormDifficulty itself is installed this part does not start.
+#
+# Every feature has an on/off switch. Only command replacement defaults to off. They are listed in Vystorm Core's /vadmin features and apply
+# at once without a restart, except replace-difficulty-command. A switched-off feature does nothing; saved choices
+# and profiles stay.
+difficulty:
+  # The whole part. Off: nothing of it applies (mobs, damage, hunger, deaths and XP behave as in vanilla),
+  # /difficulty passes through to the vanilla command; choices and profiles stay saved.
+  enabled: true
+
+  # Players choose their own profile. Off: everyone plays the base profile of the world they are in.
+  player-choice:
+    enabled: true
+
+  # Mob attributes from the world's base profile: max health, speed, follow range, knockback resistance. Off: mobs keep
+  # or get back their vanilla attributes (the modifiers are removed from loaded mobs within seconds).
+  mob-attributes:
+    enabled: true
+
+  # Damage between mobs and players following each player's profile: what a mob deals to a player and how much health
+  # a mob has for that player. Off: vanilla damage.
+  mob-damage:
+    enabled: true
+
+  # Fall, fire and drowning damage, hunger drain, natural regeneration and the starvation floor of the player's profile.
+  player-rules:
+    enabled: true
+
+  # What a player keeps on death by their profile (hotbar, armour, part of the rest, part of the XP).
+  death-rules:
+    enabled: true
+
+  # Keep inventory as a personal option, where worlds.yml allows it (keep-inventory.player-choice). Off: the option
+  # is hidden and does not count; the players' setting stays saved.
+  keep-inventory:
+    enabled: true
+    # While a player has keep inventory on, the XP reward factor of their kills is at most this (1.0 = no bonus).
+    xp-cap: 1.0
+
+  # XP reward factor of the profile: a kill gives the XP of the lowest factor among the players who hit the mob in the
+  # last 30 seconds. Mobs from spawners never give more than vanilla. Over many kills a player gets exactly the XP the
+  # factor says: the part of a point an orb cannot pay is kept for that player's next kill (until they leave).
+  rewards:
+    enabled: true
+    # true: a factor above 1 pays its bonus only by the share of the mob's max health that players took off, so a mob
+    # that fell to 1 heart of 10 and dies to one hit pays a tenth of the bonus. Arrows and other projectiles of a player
+    # count as that player's damage; damage by tamed animals, falls, fire and other mobs does not. A factor below 1
+    # stays as it is. false: every kill pays the whole factor.
+    scale-with-player-damage: true
+
+  # Regions of other plugins (Core regions) may force a profile with the attribute difficulty=<profile id> or make a
+  # peaceful zone with difficulty=peaceful (mobs deal no damage to players there).
+  regions:
+    enabled: true
+
+  # Passes each player's choice to Vystorm Core's player threat (threat.multiplier of the profile), which other plugins
+  # such as SpawnDirector read.
+  threat:
+    enabled: true
+
+  # /difficulty opens the difficulty menu. false: only /vdifficulty is registered and /difficulty stays vanilla.
+  # Needs a server restart to apply.
+  replace-difficulty-command: false
+
+  # Rules for changing one's own difficulty. Harder applies at once. Easier (and switching keep inventory on) only
+  # after cooldown-minutes since the last change and not within combat-seconds of dealing or taking damage. After an
+  # easier change the death rules keep the harder profile for death-rules-delay-minutes.
+  switching:
+    cooldown-minutes: 30
+    combat-seconds: 15
+    death-rules-delay-minutes: 30
+
+  mobs:
+    # Mobs spawned for these reasons are never changed (other plugins' own mobs, /summon). Names of Bukkit spawn reasons.
+    skip-spawn-reasons: [CUSTOM, COMMAND]
+    # How many loaded mobs are brought up to date per second after a profile or world change.
+    sweep-per-second: 200
+
+  # Upper bounds for every factor of the part, so profiles and other plugins' scaling stay bounded together.
+  caps:
+    mob-health: 4.0
+    mob-damage: 4.0
+    player-damage-taken: 3.0
+    xp: 2.5
