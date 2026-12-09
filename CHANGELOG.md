@@ -1,3 +1,9 @@
+## 0.7.0 (2026-12-09)
+
+New installs start with all gameplay features off. They switch on when you run the setup wizard: Vystorm Core shows admins a "Click to set it up" line when they join, or type `/vadmin setup VystormControl` (from the console `/vadmin setup VystormControl all`). Existing servers keep their current settings. Requires Vystorm Core 0.84.0 or newer.
+
+- New setup with three choices: difficulty per player (profiles, mob health and damage, death rules, XP, regions, threat), keep inventory as a personal option, and day and night length. The admin menus stay available either way.
+
 ## 0.6.1 (2026-12-07)
 
 Difficulty per player gets its own command, more confirmations and many smaller fixes. Requires Vystorm Core 0.72.0 or newer (0.74.0 or newer for the full set of item and registry pickers).

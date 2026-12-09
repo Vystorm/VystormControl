@@ -13,7 +13,7 @@ import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Material;
 
 /**
- * Core's look blocks for the menu pages. Control's floor stays Core 0.72.0, so every block is asked for by its own
+ * Core's look blocks for the menu pages. Control's floor is Core 0.84.0, so every block is asked for by its own
  * capability name ({@code screen-layout}, and the 0.74.0 panel blocks {@code panel-head}, {@code panel-outlined},
  * {@code panel-frame}, {@code panel-group-heading}, {@code panel-back}, {@code panel-form-rows},
  * {@code screen-vanilla-text}) and the builder method is only called when the running Core has it; otherwise the plain

@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "intro": {
+    "en": "Choose what Vystorm Control may change in the game. The admin menus stay available either way.",
+    "de": "Wähle, was Vystorm Control am Spiel ändern darf. Die Admin-Menüs bleiben so oder so verfügbar.",
+    "fr": "Choisissez ce que Vystorm Control peut changer dans le jeu. Les menus d’administration restent disponibles dans tous les cas.",
+    "it": "Scegli cosa può cambiare Vystorm Control nel gioco. I menu di amministrazione restano comunque disponibili.",
+    "pt_br": "Escolha o que o Vystorm Control pode mudar no jogo. Os menus de administração continuam disponíveis de qualquer forma.",
+    "ru": "Выберите, что Vystorm Control может менять в игре. Меню администратора доступны в любом случае.",
+    "zh_cn": "选择 Vystorm Control 可以改变游戏中的哪些内容。管理菜单始终可用。"
+  },
+  "gameplay": {
+    "groups": [
+      {
+        "id": "difficulty",
+        "label": {
+          "en": "Difficulty per player",
+          "de": "Schwierigkeit pro Spieler",
+          "fr": "Difficulté par joueur",
+          "it": "Difficoltà per giocatore",
+          "pt_br": "Dificuldade por jogador",
+          "ru": "Сложность для каждого игрока",
+          "zh_cn": "按玩家设置难度"
+        },
+        "description": {
+          "en": "Every player picks a difficulty profile with /vdifficulty, and worlds can get a base profile: mob health and damage, fall, fire and hunger damage, what is kept on death and the XP from kills follow the profile. Regions of other plugins can force a profile, and the profile feeds Core's player threat.",
+          "de": "Jeder Spieler wählt mit /vdifficulty ein Schwierigkeitsprofil, und Welten können ein Grundprofil bekommen: Leben und Schaden der Mobs, Fall-, Feuer- und Hungerschaden, was beim Tod erhalten bleibt und die XP aus Kills richten sich nach dem Profil. Regionen anderer Plugins können ein Profil erzwingen, und das Profil fließt in die Spieler-Bedrohung von Core ein.",
+          "fr": "Chaque joueur choisit un profil de difficulté avec /vdifficulty et les mondes peuvent recevoir un profil de base : vie et dégâts des créatures, dégâts de chute, de feu et de faim, ce qui est gardé à la mort et l’XP des éliminations suivent le profil. Les régions d’autres plugins peuvent imposer un profil, et le profil alimente la menace joueur de Core.",
+          "it": "Ogni giocatore sceglie un profilo di difficoltà con /vdifficulty e i mondi possono avere un profilo di base: vita e danni delle creature, danni da caduta, fuoco e fame, ciò che si tiene alla morte e i PE delle uccisioni seguono il profilo. Le regioni di altri plugin possono imporre un profilo e il profilo alimenta la minaccia del giocatore di Core.",
+          "pt_br": "Cada jogador escolhe um perfil de dificuldade com /vdifficulty e os mundos podem ter um perfil base: vida e dano das criaturas, dano de queda, fogo e fome, o que se mantém ao morrer e o XP das abates seguem o perfil. Regiões de outros plugins podem impor um perfil, e o perfil alimenta a ameaça do jogador do Core.",
+          "ru": "Каждый игрок выбирает профиль сложности командой /vdifficulty, а мирам можно задать базовый профиль: здоровье и урон мобов, урон от падения, огня и голода, что сохраняется после смерти, и опыт за убийства зависят от профиля. Регионы других плагинов могут навязать профиль, а профиль влияет на угрозу игрока в Core.",
+          "zh_cn": "每位玩家可用 /vdifficulty 选择难度档案，世界也可设定基础档案：生物的生命与伤害、摔落、火焰和饥饿伤害、死亡时保留的物品以及击杀经验都按档案计算。其他插件的区域可以强制指定档案，档案也会计入 Core 的玩家威胁值。"
+        },
+        "recommended": true,
+        "switches": ["difficulty.enabled", "difficulty.player-choice.enabled", "difficulty.mob-attributes.enabled",
+          "difficulty.mob-damage.enabled", "difficulty.player-rules.enabled", "difficulty.death-rules.enabled",
+          "difficulty.rewards.enabled", "difficulty.regions.enabled", "difficulty.threat.enabled"]
+      },
+      {
+        "id": "keep-inventory",
+        "label": {
+          "en": "Keep inventory as a personal option",
+          "de": "Inventar behalten als eigene Option",
+          "fr": "Garder l’inventaire en option personnelle",
+          "it": "Mantieni l’inventario come opzione personale",
+          "pt_br": "Manter inventário como opção pessoal",
+          "ru": "Сохранение инвентаря как личная опция",
+          "zh_cn": "保留物品栏作为个人选项"
+        },
+        "description": {
+          "en": "Players may switch keep inventory on for themselves in worlds that allow it; their kills then give at most normal XP. Needs difficulty per player.",
+          "de": "Spieler dürfen in Welten, die es erlauben, für sich selbst das Inventar-Behalten einschalten; ihre Kills geben dann höchstens normale XP. Braucht Schwierigkeit pro Spieler.",
+          "fr": "Les joueurs peuvent activer pour eux-mêmes la conservation de l’inventaire dans les mondes qui l’autorisent ; leurs éliminations rapportent alors au plus l’XP normale. Nécessite la difficulté par joueur.",
+          "it": "I giocatori possono attivare per sé il mantenimento dell’inventario nei mondi che lo consentono; le loro uccisioni danno allora al massimo i PE normali. Richiede la difficoltà per giocatore.",
+          "pt_br": "Os jogadores podem ligar para si mesmos a manutenção do inventário nos mundos que permitem; seus abates então dão no máximo o XP normal. Precisa da dificuldade por jogador.",
+          "ru": "Игроки могут сами включить сохранение инвентаря в мирах, где это разрешено; тогда их убийства дают не больше обычного опыта. Нужна сложность для каждого игрока.",
+          "zh_cn": "在允许的世界中，玩家可为自己开启死亡不掉落；此时其击杀最多获得普通经验。需要开启按玩家设置难度。"
+        },
+        "recommended": false,
+        "switches": ["difficulty.keep-inventory.enabled"]
+      },
+      {
+        "id": "day-length",
+        "label": {
+          "en": "Day and night length",
+          "de": "Länge von Tag und Nacht",
+          "fr": "Durée du jour et de la nuit",
+          "it": "Durata di giorno e notte",
+          "pt_br": "Duração do dia e da noite",
+          "ru": "Длина дня и ночи",
+          "zh_cn": "昼夜时长"
+        },
+        "description": {
+          "en": "Worlds can get a day or night length other than vanilla's 10 + 10 minutes (World menu > Time); Control then runs their clock itself. Off: every world runs at vanilla speed, the chosen lengths stay saved.",
+          "de": "Welten können eine andere Tag- oder Nachtlänge als die 10 + 10 Minuten von Vanilla bekommen (Welt-Menü > Zeit); Control lässt ihre Uhr dann selbst laufen. Aus: jede Welt läuft im Vanilla-Tempo, die gewählten Längen bleiben gespeichert.",
+          "fr": "Les mondes peuvent avoir une durée de jour ou de nuit différente des 10 + 10 minutes de vanilla (menu Monde > Temps) ; Control fait alors tourner leur horloge lui-même. Désactivé : chaque monde tourne à la vitesse vanilla, les durées choisies restent enregistrées.",
+          "it": "I mondi possono avere una durata del giorno o della notte diversa dai 10 + 10 minuti di vanilla (menu Mondo > Tempo); Control fa allora girare il loro orologio. Disattivo: ogni mondo va alla velocità vanilla, le durate scelte restano salvate.",
+          "pt_br": "Os mundos podem ter uma duração de dia ou noite diferente dos 10 + 10 minutos do vanilla (menu Mundo > Tempo); o Control então controla o relógio deles. Desligado: todo mundo roda na velocidade vanilla, as durações escolhidas ficam salvas.",
+          "ru": "Мирам можно задать длину дня или ночи, отличную от ванильных 10 + 10 минут (меню мира > Время); тогда Control сам ведёт их часы. Выкл.: все миры идут с ванильной скоростью, выбранные длины сохраняются.",
+          "zh_cn": "世界可以使用不同于原版 10 + 10 分钟的昼夜时长（世界菜单 > 时间），由 Control 自行推进时钟。关闭时所有世界按原版速度运行，已选时长仍会保存。"
+        },
+        "recommended": true,
+        "switches": ["day-length"]
+      }
+    ]
+  }
+}

@@ -1,7 +1,7 @@
 # Vystorm Control
 
 Free plugin for Paper 1.20.6 to 26.x, Purpur and Spigot 26.x, Java 21 or newer. Admin menus for things that are
-long commands in vanilla Minecraft. It needs [Vystorm Core](https://vystorm.net) 0.72.0 or newer with the required capabilities to start the admin menus. Core 0.74.0 or newer supplies the full picker set.
+long commands in vanilla Minecraft. It needs [Vystorm Core](https://vystorm.net) 0.84.0 or newer with the required capabilities to start the admin menus.
 
 `/vcontrol` (also in `/vadmin` and in `/vmenu` under Admin) opens the **home page**: World, Players and Server,
 a search over every action by its name and by the vanilla command word (`tp`, `ban`, `gamerule`, `forceload` ...),
