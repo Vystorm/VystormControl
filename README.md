@@ -258,3 +258,7 @@ page or the World menu. Paper 1.20.6 and Spigot 26.2: clean start and the same n
 ## Licence
 
 GPL-3.0, see `LICENSE`.
+
+## Support
+
+Questions, bug reports and update news: [Vystorm Discord](https://discord.gg/U9DK6Huv7z)
