@@ -54,7 +54,8 @@ final class WorldActions {
 
     /** As above with the Recent entry given (a rule switched on the Time or Weather page lands there, not on Game rules). */
     private ActionResult run(CommandSender actor, ActionPreview p, boolean confirmed, Catalog.Entry recent, java.util.function.Supplier<ActionResult> action) {
-        ActionResult r = plugin.core().admin().actions().run(plugin.owner(), actor, p, confirmed, action);
+        // world-wide state: on the global thread (Folia)
+        ActionResult r = plugin.core().admin().actions().run(plugin.owner(), actor, p, confirmed, () -> FullMode.global(plugin, actor, action));
         if (r.isOk() && actor instanceof Player admin) plugin.used(admin, recent, p.world(), p.world());
         return r;
     }

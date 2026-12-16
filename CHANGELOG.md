@@ -1,3 +1,9 @@
+## 0.8.0 (2026-12-16)
+
+- Runs on Folia. Player actions, menus, the dashboard and the difficulty rules work on each player's own thread there; teleports use Folia's asynchronous teleport (an open screen menu closes first, as on Paper; a refused teleport is reported in chat); day and weather lengths, time, weather, border, spawn and server actions from the menu run on the global thread (Folia answers "done" and reports a refusal in chat); forced chunks are set in their own region; mobs get their difficulty when their chunk loads. Not available on Folia (one line says so): spreading players and its retry, spectating a player, entity counts and removal for a whole world (a radius around you works), and `/vdifficulty cleanup`.
+- Requires Vystorm Core 0.88.0 or newer.
+- Inventory view for admins: the player page's Inventory button or `/vcontrol inventory NAME [ender]` shows a player's inventory, armour, off hand and ender chest, read only. Offline players show the copy saved when they left (switch `inventory-copies`, on). Permission `vystormcontrol.player.inventory` (op).
+
 ## 0.7.0 (2026-12-09)
 
 New installs start with all gameplay features off. They switch on when you run the setup wizard: Vystorm Core shows admins a "Click to set it up" line when they join, or type `/vadmin setup VystormControl` (from the console `/vadmin setup VystormControl all`). Existing servers keep their current settings. Requires Vystorm Core 0.84.0 or newer.

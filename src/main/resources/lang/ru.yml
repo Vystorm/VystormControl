@@ -49,6 +49,7 @@ action:
 result:
   ok: "Готово."
   failed: "Не получилось."
+  folia-off: "Недоступно на Folia: это затронуло бы сразу много регионов сервера."
   no-permission: "Вам нельзя это делать."
   no-permission-node: "Не хватает права: {node}"
   needs-confirm: "Нужно подтверждение: нажмите ещё раз в окне подтверждения."
@@ -308,6 +309,13 @@ commands:
         description: "Открыть меню сервера (на странице)"
         args:
           page: СТРАНИЦА
+      inventory:
+        name: inventory
+        aliases: []
+        description: "Посмотреть инвентарь или эндер-сундук игрока (только чтение)"
+        args:
+          player: PLAYER
+          which: "inventory|ender"
       log:
         name: log
         aliases: []
@@ -424,6 +432,15 @@ player:
   whitelisted: "Белый список"
   other: "Другой игрок..."
   other-hint: "открывает выбор игрока"
+  inventory: "Инвентарь"
+  inventory-title: "Инвентарь: {player}"
+  ender-title: "Эндер-сундук: {player}"
+  inventory-live: "Живая копия (сейчас в сети)"
+  inventory-saved: "Сохранено, когда {player} вышел: {time}"
+  inventory-none: "<red>Сохранённого инвентаря {player} пока нет: он сохраняется, когда игрок выходит."
+  inventory-readonly: "Только чтение: ничего нельзя взять или изменить."
+  inventory-show-ender: "Показать эндер-сундук"
+  inventory-show-main: "Показать инвентарь"
   group-mode: "Режим игры"
   group-move: "Перемещение"
   group-items: "Предметы и эффекты"
@@ -985,6 +1002,7 @@ difficulty:
   profile-set: "<green>{id}: {key} = {value}"
   bad-number: "<red>«{value}» не число."
   cleanup: "<yellow>Модификаторы сняты с {count} мобов. До /{label} reload или перезапуска ни один моб не меняется; выключи mob-attributes.enabled, чтобы так и осталось."
+  folia-off: "Недоступно на Folia: это затронуло бы сразу много регионов сервера."
   reloaded: "<green>Настройки, миры и {profiles} профилей прочитаны заново."
   summary-line: "{setting}: {value}"
   summary-vanilla: "Ничего не меняет"
@@ -1344,10 +1362,12 @@ items:
 switch-names:
   hide-denied: "Скрывать запрещённые страницы"
   worlds-link: "Связь с Vystorm Worlds"
+  inventory-copies: "Копии инвентаря"
   day-length: "Длина дня по мирам"
 switches:
   hide-denied: "Страницы, которые игроку недоступны, скрыты. Выкл.: показаны серыми с недостающим правом."
   worlds-link: "Миры под управлением Vystorm Worlds показывают это и открывают его меню (только чтение)."
+  inventory-copies: "Сохраняет инвентарь и эндер-сундук каждого игрока при выходе, чтобы админы могли смотреть их, пока он не в сети (только чтение)."
   day-length: "Миры со своей длиной дня идут по часам Control. Выкл.: все миры идут с ванильной скоростью; длины остаются сохранёнными."
 sky:
   day-title: "День и луна"

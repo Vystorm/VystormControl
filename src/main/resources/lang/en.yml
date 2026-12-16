@@ -49,6 +49,7 @@ action:
 result:
   ok: "Done."
   failed: "That did not work."
+  folia-off: "Not available on Folia: this would touch many regions of the server at once."
   no-permission: "You may not do that."
   no-permission-node: "Missing permission: {node}"
   needs-confirm: "This needs a confirm: click again in the confirm dialog."
@@ -308,6 +309,13 @@ commands:
         description: "Open the Server menu (on a page)"
         args:
           page: PAGE
+      inventory:
+        name: inventory
+        aliases: []
+        description: "See a player's inventory or ender chest (read only)"
+        args:
+          player: PLAYER
+          which: "inventory|ender"
       log:
         name: log
         aliases: []
@@ -424,6 +432,15 @@ player:
   whitelisted: "Whitelisted"
   other: "Other player..."
   other-hint: "opens the player picker"
+  inventory: "Inventory"
+  inventory-title: "Inventory: {player}"
+  ender-title: "Ender chest: {player}"
+  inventory-live: "Live copy (online now)"
+  inventory-saved: "Saved when {player} left: {time}"
+  inventory-none: "<red>No saved inventory of {player} yet: it is saved when a player leaves."
+  inventory-readonly: "Read only: nothing can be taken or changed."
+  inventory-show-ender: "Show ender chest"
+  inventory-show-main: "Show inventory"
   group-mode: "Game mode"
   group-move: "Move"
   group-items: "Items and effects"
@@ -985,6 +1002,7 @@ difficulty:
   profile-set: "<green>{id}: {key} = {value}"
   bad-number: "<red>“{value}” is no number."
   cleanup: "<yellow>Modifiers removed from {count} mobs. No mob is changed until /{label} reload or a restart; switch mob-attributes.enabled off to keep it that way."
+  folia-off: "Not available on Folia: this would touch many regions of the server at once."
   reloaded: "<green>Settings, worlds and {profiles} profiles read again."
   summary-line: "{setting}: {value}"
   summary-vanilla: "Changes nothing"
@@ -1344,10 +1362,12 @@ items:
 switch-names:
   hide-denied: "Hide pages you may not use"
   worlds-link: "Vystorm Worlds link"
+  inventory-copies: "Inventory copies"
   day-length: "Day length per world"
 switches:
   hide-denied: "Pages a viewer may not use are hidden. Off: they are shown greyed out with the missing permission."
   worlds-link: "Worlds that Vystorm Worlds manages say so and open its menu (read only)."
+  inventory-copies: "Saves each player's inventory and ender chest when they leave, so admins can look at it while they are offline (read only)."
   day-length: "Worlds with their own day length run on Control's clock. Off: every world runs at vanilla speed; the lengths stay saved."
 sky:
   day-title: "Day and moon"

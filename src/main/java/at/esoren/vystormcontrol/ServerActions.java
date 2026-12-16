@@ -56,7 +56,8 @@ final class ServerActions {
     }
 
     private ActionResult run(CommandSender actor, ActionPreview p, boolean confirmed, String target, Supplier<ActionResult> action) {
-        ActionResult r = plugin.core().admin().actions().run(plugin.owner(), actor, p, confirmed, action);
+        // server-wide state: on the global thread (Folia); forced chunks go on to their own regions from there
+        ActionResult r = plugin.core().admin().actions().run(plugin.owner(), actor, p, confirmed, () -> FullMode.global(plugin, actor, action));
         if (r.isOk() && actor instanceof Player admin) plugin.used(admin, Catalog.ofAction(p.id()), target == null ? "" : target, target == null ? "" : target);
         return r;
     }
@@ -79,7 +80,7 @@ final class ServerActions {
 
     /** Kicks those of {@code targets} who are still online (the server may have kicked them itself); returns how many had to go. */
     private int kick(List<Player> targets) {
-        for (Player p : targets) if (p.isOnline()) p.kickPlayer(t(p, "server.whitelist.kicked"));
+        for (Player p : targets) if (p.isOnline()) FullMode.runFor(plugin, p, () -> { if (p.isOnline()) p.kickPlayer(t(p, "server.whitelist.kicked")); });
         return targets.size();
     }
 
@@ -516,9 +517,15 @@ final class ServerActions {
                 .change(!add, add).build();
     }
 
+    /** Folia: a chunk's force-load flag is set on the thread of its region. */
+    private void force(World w, int cx, int cz, boolean add) {
+        plugin.tasks().region(w, cx, cz, () -> w.setChunkForceLoaded(cx, cz, add));
+    }
+
     ActionResult forceAdd(CommandSender actor, World w, int cx, int cz, boolean add) {
         if (w.isChunkForceLoaded(cx, cz) == add) return ActionResult.failed(t(actor, add ? "server.forceload.already" : "server.forceload.not-forced", "x", cx, "z", cz));
         return run(actor, forceAddPreview(actor, w, cx, cz, add), false, w.getName(), () -> {
+            if (FullMode.folia()) { force(w, cx, cz, add); return done(actor, !add, add); }
             w.setChunkForceLoaded(cx, cz, add);
             return w.isChunkForceLoaded(cx, cz) == add ? done(actor, !add, add) : ActionResult.failed(t(actor, "player.refused.server"));
         });
@@ -534,6 +541,7 @@ final class ServerActions {
         int n = w.getForceLoadedChunks().size();
         if (n == 0) return ActionResult.failed(t(actor, "server.forceload.none", "world", w.getName()));
         return run(actor, forceClearPreview(actor, w), confirmed, w.getName(), () -> {
+            if (FullMode.folia()) { for (int[] c : forced(w)) force(w, c[0], c[1], false); return done(actor, n, 0); }
             for (int[] c : forced(w)) w.setChunkForceLoaded(c[0], c[1], false);
             int left = w.getForceLoadedChunks().size();
             return left == 0 ? done(actor, n, 0) : ActionResult.failed(t(actor, "player.refused.server"));
@@ -559,6 +567,15 @@ final class ServerActions {
         if (n > MAX_FORCELOAD_AREA) return ActionResult.failed(t(actor, "server.forceload.too-many", "count", n, "max", MAX_FORCELOAD_AREA));
         return run(actor, forceAreaPreview(actor, w, x1, z1, x2, z2), confirmed, w.getName(), () -> {
             int before = w.getForceLoadedChunks().size();
+            if (FullMode.folia()) {
+                int added = 0;
+                for (int cx = Math.floorDiv(Math.min(x1, x2), 16); cx <= Math.floorDiv(Math.max(x1, x2), 16); cx++)
+                    for (int cz = Math.floorDiv(Math.min(z1, z2), 16); cz <= Math.floorDiv(Math.max(z1, z2), 16); cz++) {
+                        if (!w.isChunkForceLoaded(cx, cz)) added++;
+                        force(w, cx, cz, true);
+                    }
+                return ActionResult.ok(t(actor, "server.forceload.added", "count", added), before, before + added);
+            }
             for (int cx = Math.floorDiv(Math.min(x1, x2), 16); cx <= Math.floorDiv(Math.max(x1, x2), 16); cx++)
                 for (int cz = Math.floorDiv(Math.min(z1, z2), 16); cz <= Math.floorDiv(Math.max(z1, z2), 16); cz++) w.setChunkForceLoaded(cx, cz, true);
             int after = w.getForceLoadedChunks().size();

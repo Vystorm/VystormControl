@@ -50,6 +50,7 @@ public final class FullMode implements Listener {
     private PlayerActions playerActions;
     private ItemActions itemActions;
     private PlayerMenu playerMenu;
+    private InventoryCopies inventoryCopies;
     private HomeMenu home;
     private ServerActions serverActions;
     private ServerMenu serverMenu;
@@ -73,11 +74,126 @@ public final class FullMode implements Listener {
     private final Map<UUID, List<String>> favourites = new ConcurrentHashMap<>();
     private volatile boolean hideDenied = true, staffNote = true;
     /** Control's own on/off switches in config.yml; their names are lang keys switch-names.KEY and switches.KEY. */
-    static final java.util.List<String> OWN_SWITCHES = java.util.List.of("hide-denied", "worlds-link", "day-length");
+    static final java.util.List<String> OWN_SWITCHES = java.util.List.of("hide-denied", "worlds-link", "day-length", InventoryCopies.SWITCH);
     /** The difficulty part; null while it does not run (standalone Vystorm Difficulty installed, or it failed to start). */
     private volatile DifficultyPart difficulty;
 
     API core() { return core; }
+
+    /** One-off work on a player's, a block's or the global thread (Folia), else the main thread; closed in onDisable. */
+    private volatile Vystorm.vystorm_core.schedule.TaskGroup tasks;
+
+    Vystorm.vystorm_core.schedule.TaskGroup tasks() {
+        var group = tasks;
+        if (group == null) synchronized (this) {
+            group = tasks;
+            if (group == null) tasks = group = core.tasks().of(owner, "control");
+        }
+        return group;
+    }
+
+    /** Runs at once outside Folia (the caller is on the main thread); on Folia on the entity's own thread. */
+    static void runFor(FullMode plugin, org.bukkit.entity.Entity entity, Runnable action) {
+        if (!folia()) action.run(); else plugin.tasks().runFor(entity, action);
+    }
+
+    /**
+     * The way back from a Core picker: {@code then} runs on the admin's own thread. Core 0.88.0 runs a picker's return on
+     * Folia's global thread, where reopening a menu reads the world off its thread; outside Folia at once, as before.
+     */
+    static Vystorm.vystorm_core.picker.PickReturn back(FullMode plugin, java.util.function.Consumer<Player> then) {
+        return Vystorm.vystorm_core.picker.PickReturn.to(p -> runFor(plugin, p, () -> { if (p.isOnline()) then.accept(p); }));
+    }
+
+    /** Runs at once outside Folia (the caller is on the main thread); on Folia on the global thread. */
+    static void runGlobal(FullMode plugin, Runnable action) {
+        if (!folia()) action.run(); else plugin.tasks().runGlobal(action);
+    }
+
+    /**
+     * A world-wide admin action (time, weather, difficulty, border, spawn, server lists). Outside Folia, and on Folia's
+     * global thread (the console), at once with its answer. Folia from a player's menu: on the next tick of the global
+     * thread; the answer then is "done" and a refusal reaches the admin as a chat line.
+     */
+    static Vystorm.vystorm_core.actions.ActionResult global(FullMode plugin, org.bukkit.command.CommandSender actor,
+            java.util.function.Supplier<Vystorm.vystorm_core.actions.ActionResult> action) {
+        if (!folia() || Vystorm.vystorm_core.schedule.TaskGroup.ownsGlobal()) return action.get();
+        plugin.tasks().now(() -> {
+            Vystorm.vystorm_core.actions.ActionResult r = action.get();
+            if (!r.isOk() && actor instanceof Player p && p.isOnline() && r.message() != null && !r.message().isEmpty()) p.sendMessage(r.message());
+        });
+        return Vystorm.vystorm_core.actions.ActionResult.ok(plugin.lang().plain(actor, "action.done"));
+    }
+
+    /** True on Folia: regions tick on their own threads. */
+    static boolean folia() { return Vystorm.vystorm_core.schedule.TaskGroup.regionThreaded(); }
+
+    /**
+     * Moves an entity. Paper and Spigot: at once, with the server's answer. Folia: see
+     * {@link #teleport(FullMode, org.bukkit.entity.Entity, org.bukkit.entity.Entity, java.util.function.Supplier)};
+     * the server's answer when it is already known, else true (still on its way).
+     */
+    boolean move(org.bukkit.entity.Entity who, org.bukkit.Location to) { return move(this, who, to); }
+
+    /** {@link #move(org.bukkit.entity.Entity, org.bukkit.Location)} for a plugin object (also a test's). */
+    static boolean move(FullMode plugin, org.bukkit.entity.Entity who, org.bukkit.Location to) {
+        if (!folia()) return who.teleport(to);
+        java.util.concurrent.CompletableFuture<Boolean> moving = teleport(plugin, who, null, () -> to);
+        return !moving.isDone() || Boolean.TRUE.equals(moving.getNow(false));
+    }
+
+    /**
+     * Moves {@code who} to the spot {@code spot} gives and completes with the server's answer. Paper and Spigot: at once
+     * on this (main) thread. Folia: the spot is read on the thread of {@code from} (the player whose position it is; null:
+     * here), then on the mover's thread his screen menu closes and the asynchronous teleport starts. An open Vystorm
+     * screen holds a player on its seat, and Folia's teleport begins with a dismount that the screen refuses, so without
+     * closing it first the teleport failed and nothing happened (Paper closes the screen through the teleport event).
+     * When everything is on this thread and in this region, the future is already complete on return.
+     */
+    static java.util.concurrent.CompletableFuture<Boolean> teleport(FullMode plugin, org.bukkit.entity.Entity who,
+            org.bukkit.entity.Entity from, java.util.function.Supplier<org.bukkit.Location> spot) {
+        if (!folia()) {
+            org.bukkit.Location to = spot.get();
+            return java.util.concurrent.CompletableFuture.completedFuture(to != null && who.teleport(to));
+        }
+        java.util.concurrent.CompletableFuture<org.bukkit.Location> where = from == null
+                ? java.util.concurrent.CompletableFuture.completedFuture(spot.get()) : plugin.tasks().call(from, spot);
+        return where.thenCompose(to -> to == null ? java.util.concurrent.CompletableFuture.completedFuture(false)
+                        : plugin.tasks().call(who, () -> {
+                            if (who instanceof Player player) closeScreen(plugin, player);
+                            return plugin.core().compat().platform().teleportAsync(who, to,
+                                    org.bukkit.event.player.PlayerTeleportEvent.TeleportCause.PLUGIN);
+                        }).thenCompose(started -> started))
+                .exceptionally(gone -> false);   // the mover or the player whose spot it is left first
+    }
+
+    /** Folia: closes the player's open Vystorm screen (it would refuse the dismount a Folia teleport starts with). */
+    static void closeScreen(FullMode plugin, Player player) {
+        try {
+            var screens = plugin.core().gui().screens().of(plugin.owner());
+            if (screens.session(player).isPresent()) screens.close(player);
+        } catch (RuntimeException | LinkageError noScreens) {
+            // no screens: nothing holds him
+        }
+    }
+
+    /**
+     * The answer of an admin action that moved someone through {@link #teleport}: the server's answer when it is known
+     * already ({@code ok} or "refused"); on Folia while the teleport is still on its way "done", and a refusal then
+     * reaches the admin as a chat line and the console (as {@link #global} does).
+     */
+    static Vystorm.vystorm_core.actions.ActionResult moved(FullMode plugin, CommandSender actor,
+            java.util.concurrent.CompletableFuture<Boolean> moving, java.util.function.Supplier<Vystorm.vystorm_core.actions.ActionResult> ok) {
+        if (moving.isDone()) return Boolean.TRUE.equals(moving.getNow(false)) ? ok.get()
+                : Vystorm.vystorm_core.actions.ActionResult.failed(plugin.lang().plain(actor, "player.refused.teleport"));
+        moving.thenAccept(landed -> {
+            if (Boolean.TRUE.equals(landed)) return;
+            String refused = plugin.lang().plain(actor, "player.refused.teleport");
+            plugin.owner().getLogger().info("[" + actor.getName() + ": teleport] refused: " + refused);
+            if (!(actor instanceof Player p) || p.isOnline()) actor.sendMessage(refused);
+        });
+        return Vystorm.vystorm_core.actions.ActionResult.ok(plugin.lang().plain(actor, "action.done"));
+    }
     Lang lang() { return lang; }
     ControlState state() { return state; }
     WorldsLink worlds() { return worlds; }
@@ -86,6 +202,8 @@ public final class FullMode implements Listener {
     PlayerActions playerActions() { return playerActions; }
     ItemActions itemActions() { return itemActions; }
     PlayerMenu playerMenu() { return playerMenu; }
+
+    InventoryCopies inventoryCopies() { return inventoryCopies; }
     HomeMenu home() { return home; }
     ServerActions serverActions() { return serverActions; }
     ServerMenu serverMenu() { return serverMenu; }
@@ -124,7 +242,7 @@ public final class FullMode implements Listener {
         if (!standalone) importDifficulty();
         loadSettings();
         loadSettingsLogOnce();
-        owner.getServer().getScheduler().runTaskTimerAsynchronously(owner, this::pruneArchive, 1200L, 24 * 60 * 60 * 20L);
+        tasks().asyncTimer(1200L, 24 * 60 * 60 * 20L, this::pruneArchive);
         lang = core.lang().register(owner);
         try {
             core.settings().config().register(owner, "config.yml", this::loadSettings);
@@ -141,6 +259,7 @@ public final class FullMode implements Listener {
         itemActions = new ItemActions(this);
         menu = new WorldMenu(this);
         playerMenu = new PlayerMenu(this);
+        inventoryCopies = new InventoryCopies(this, owner.getDataFolder().toPath().resolve("data").resolve("inventories"));
         home = new HomeMenu(this);
         serverActions = new ServerActions(this);
         serverMenu = new ServerMenu(this);
@@ -168,7 +287,8 @@ public final class FullMode implements Listener {
         catch (RuntimeException | LinkageError failure) { owner.getLogger().log(Level.WARNING, "Menu not registered as a panel; the chest menu is used", failure); }
         core.command().register(owner, lang, ControlCommands.spec(this));
         registerAdmin();
-        owner.getServer().getScheduler().runTaskTimer(owner, () -> { for (Player p : List.copyOf(Bukkit.getOnlinePlayers())) refreshDashboard(p); }, 40L, 600L);
+        // each player on his own thread (Folia); all at once on the main thread elsewhere
+        tasks().timer(40L, 600L, () -> tasks().eachPlayer(this::refreshDashboard));
         playerMenu.registerPlayerMenuEntry();
         if (standalone) owner.getLogger().warning("Vystorm Difficulty (VystormDifficulty) is still installed, so Control's difficulty part does not start "
                 + "(no double handling of damage, hunger, deaths and XP). Remove VystormDifficulty-*.jar: the part replaces it and copies its data once.");
@@ -180,6 +300,10 @@ public final class FullMode implements Listener {
     }
 
     public void onDisable() {
+        InventoryCopies copies = inventoryCopies;
+        // Folia: only players this thread owns; the others were saved when they left or by their own region
+        if (copies != null) for (Player p : List.copyOf(Bukkit.getOnlinePlayers()))
+            if (Vystorm.vystorm_core.schedule.TaskGroup.owns(p)) copies.save(p);
         if (core != null) saveFavourites();
         DayLength dl = dayLength;
         if (dl != null) dl.stop();
@@ -190,6 +314,8 @@ public final class FullMode implements Listener {
         DifficultyPart d = difficulty;
         difficulty = null;
         if (d != null) d.stop();
+        var oneOff = tasks;
+        if (oneOff != null) { oneOff.close(); tasks = null; }
     }
 
     // ---- the difficulty part
@@ -337,7 +463,7 @@ public final class FullMode implements Listener {
 
     @EventHandler public void join(org.bukkit.event.player.PlayerJoinEvent event) {
         Player p = event.getPlayer();
-        Bukkit.getScheduler().runTaskLater(owner, () -> refreshDashboard(p), 20L);
+        tasks().entityLater(p, 20L, () -> refreshDashboard(p));
     }
 
     @EventHandler(priority = org.bukkit.event.EventPriority.LOWEST)
@@ -382,6 +508,18 @@ public final class FullMode implements Listener {
     }
 
     /** {@code /vcontrol player [name]}: the player page of an online or known player; without a name the player picker. */
+    /** {@code /vcontrol inventory <player> [ender]}: the read-only view (live when online, the copy saved at logout when not). */
+    void openInventory(CommandSender sender, String name, String which) {
+        if (!(sender instanceof Player p)) { lang.send(sender, "console-only-log"); return; }
+        if (!p.hasPermission(InventoryCopies.NODE)) { lang.send(p, "no-permission"); return; }
+        if (name == null || name.isBlank()) { lang.send(p, "player.unknown", "player", "?"); return; }
+        Player online = Bukkit.getPlayerExact(name);
+        UUID id = online != null ? online.getUniqueId() : core.data().knownPlayers().byName(name).map(k -> k.id()).orElse(null);
+        String shown = online != null ? online.getName() : core.data().knownPlayers().byName(name).map(k -> k.name()).orElse(name);
+        if (id == null) { lang.send(p, "player.unknown", "player", name); return; }
+        inventoryCopies.open(p, id, shown, which != null && which.toLowerCase(java.util.Locale.ROOT).startsWith("e"));
+    }
+
     void openPlayer(CommandSender sender, String name) {
         if (!(sender instanceof Player p)) { lang.send(sender, "console-only-log"); return; }
         if (!mayPlayers(p)) { lang.send(p, "no-permission"); return; }
@@ -449,6 +587,7 @@ public final class FullMode implements Listener {
     }
 
     @EventHandler public void quit(PlayerQuitEvent event) {
+        if (inventoryCopies != null) inventoryCopies.save(event.getPlayer());
         state.forget(event.getPlayer().getUniqueId());
         dashboard.forget(event.getPlayer().getUniqueId());
     }
@@ -475,7 +614,7 @@ public final class FullMode implements Listener {
         if (!(actor instanceof Player p)) return;
         UUID id = p.getUniqueId();
         String world = w.getName();
-        Bukkit.getScheduler().runTaskLater(owner, () -> {
+        tasks().later(200L, () -> {
             World now = Bukkit.getWorld(world);
             if (now == null) return;
             Object v = core.compat().gameRules().value(now, rule).orElse(null);
@@ -486,7 +625,7 @@ public final class FullMode implements Listener {
             ControlState.View view = state.peek(id);
             if (view != null) view.notice = text;
             online.sendMessage(LogLines.clean(text));
-        }, 200L);
+        });
     }
 
     // ---- favourites (data/favourites.yml)

@@ -27,7 +27,7 @@ final class PlayerStore {
     }
 
     private final VersionedStore<Data> store;
-    private final Map<UUID, PlayerState> states = new HashMap<>();
+    private final Map<UUID, PlayerState> states = new java.util.concurrent.ConcurrentHashMap<>();
     private final Executor writer;
     private final Logger log;
     private volatile boolean dirty;

@@ -80,7 +80,7 @@ final class EntryChest {
                         after(plugin, viewer, move.spot(viewer, tg, new Location(w, pos.at().x(), pos.at().y(), pos.at().z())), () -> { });
                         return Vystorm.vystorm_core.panel.Result.ok();
                     }).build();
-                    plugin.core().gui().pickers().world(plugin.owner(), x, pick, PickReturn.to(q -> PlayerChest.player(plugin, q)));
+                    plugin.core().gui().pickers().world(plugin.owner(), x, pick, FullMode.back(plugin, q -> PlayerChest.player(plugin, q)));
                     return;
                 }
                 plugin.core().dialogs().prompt(plugin.owner(), x, plugin.lang().ref("entries.spot"), plugin.lang().ref("entries.spot-hint"), "", typed -> {
@@ -126,7 +126,7 @@ final class EntryChest {
                     for (PickedPlayer c : picks.chosen()) e.spread.put(c.id(), c.name());
                     return Vystorm.vystorm_core.panel.Result.ok();
                 }).build();
-        plugin.core().gui().pickers().players(plugin.owner(), admin, pick, PickReturn.to(q -> {
+        plugin.core().gui().pickers().players(plugin.owner(), admin, pick, FullMode.back(plugin, q -> {
             EntryState e = state(plugin, q);
             if (e.spread.isEmpty()) { PlayerChest.player(plugin, q); return; }
             Map<UUID, String> who = new java.util.LinkedHashMap<>(e.spread);

@@ -13,7 +13,7 @@ final class XpCarry {
     /** Below this a remainder counts as a whole point (floating point noise of factors like 0.8). */
     private static final double EPSILON = 1e-9;
 
-    private final Map<UUID, Double> rest = new HashMap<>();
+    private final Map<UUID, Double> rest = new java.util.concurrent.ConcurrentHashMap<>();
 
     /**
      * The whole points a kill pays: {@code exp} times the factor (capped by {@code caps.xp}) plus the player's carried

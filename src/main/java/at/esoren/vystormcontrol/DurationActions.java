@@ -42,9 +42,10 @@ final class DurationActions {
     }
 
     private ActionResult run(CommandSender actor, ActionPreview p, String target, String name, Supplier<ActionResult> action) {
-        ActionResult r = plugin.core().admin().actions().run(plugin.owner(), actor, p, false, () -> {
+        // day and weather lengths: on the global thread (Folia)
+        ActionResult r = plugin.core().admin().actions().run(plugin.owner(), actor, p, false, () -> FullMode.global(plugin, actor, () -> {
             try { return action.get(); } catch (java.io.UncheckedIOException failure) { return ActionResult.failed(t(actor, "difficulty.save-failed")); }
-        });
+        }));
         if (r.isOk() && actor instanceof Player admin) plugin.used(admin, Catalog.ofAction(p.id()), target, name);
         return r;
     }

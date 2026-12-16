@@ -82,8 +82,8 @@ public final class DifficultyPart implements Listener {
     private API core;
     private PartLang lang;
     ProfileRegistry profiles;
-    private final Map<UUID, String> adminWorlds = new HashMap<>();
-    private final Map<UUID, Integer> adminPages = new HashMap<>();
+    private final Map<UUID, String> adminWorlds = new java.util.concurrent.ConcurrentHashMap<>();
+    private final Map<UUID, Integer> adminPages = new java.util.concurrent.ConcurrentHashMap<>();
     WorldSettings worlds = new WorldSettings();
     PlayerStore store;
     MobScaler mobs;
@@ -195,10 +195,13 @@ public final class DifficultyPart implements Listener {
         handleEvents(core.priority().stages());
         var tasks = core.tasks().of(host, "difficulty");
         tasks.timer(100, 100, store::flush);
-        tasks.timer(1, 1, () -> { if (!mobs.attributes().isEmpty()) mobs.sweep(Math.max(1, sweepPerSecond / 20), this::mobProfile); });
-        tasks.timer(20, 20, () -> { for (Player p : Bukkit.getOnlinePlayers()) observeRules(p); });
-        tasks.timer(200, 200, () -> { contributors.purge(System.currentTimeMillis()); for (Player p : Bukkit.getOnlinePlayers()) pushThreat(p); });
-        for (World w : Bukkit.getWorlds()) mobs.enqueue(w);
+        // Folia: no sweep over the mobs of all regions; each mob is set on its own thread when its chunk loads
+        if (!Vystorm.vystorm_core.schedule.TaskGroup.regionThreaded())
+            tasks.timer(1, 1, () -> { if (!mobs.attributes().isEmpty()) mobs.sweep(Math.max(1, sweepPerSecond / 20), this::mobProfile); });
+        // each player on his own thread (Folia); all at once on the main thread elsewhere
+        tasks.timer(20, 20, () -> tasks.eachPlayer(this::observeRules));
+        tasks.timer(200, 200, () -> { contributors.purge(System.currentTimeMillis()); tasks.eachPlayer(this::pushThreat); });
+        if (!Vystorm.vystorm_core.schedule.TaskGroup.regionThreaded()) for (World w : Bukkit.getWorlds()) mobs.enqueue(w);
         try { DifficultyPlaceholders.register(core.placeholders(), this); }
         catch (RuntimeException failure) { getLogger().log(Level.WARNING, "Placeholders not registered", failure); }
         try { panels = new DifficultyPanels(this, core.gui().panels()); panels.register(); }
@@ -506,7 +509,7 @@ public final class DifficultyPart implements Listener {
     /** Stage OBSERVE: a mob that really spawned gets its attributes one tick later. */
     public void spawned(CreatureSpawnEvent event) {
         LivingEntity e = event.getEntity();
-        core.tasks().of(host, "difficulty").later(1, () -> { if (e.isValid()) mobs.apply(e, mobProfile(e.getWorld())); });
+        core.tasks().of(host, "difficulty").entityLater(e, 1, () -> { if (e.isValid()) mobs.apply(e, mobProfile(e.getWorld())); });
     }
 
     @EventHandler
@@ -514,6 +517,13 @@ public final class DifficultyPart implements Listener {
         if (mobs == null) return;
         List<LivingEntity> living = new ArrayList<>();
         for (Entity e : event.getEntities()) if (e instanceof LivingEntity le && !(e instanceof Player)) living.add(le);
+        if (Vystorm.vystorm_core.schedule.TaskGroup.regionThreaded()) {
+            // Folia: on the mob's own thread next tick instead of the shared sweep
+            if (mobs.attributes().isEmpty()) return;
+            var tasks = core.tasks().of(host, "difficulty");
+            for (LivingEntity le : living) tasks.entity(le, () -> { if (le.isValid() && !attributesPaused) mobs.apply(le, mobProfile(le.getWorld())); });
+            return;
+        }
         mobs.enqueue(living);
     }
 
@@ -1232,6 +1242,8 @@ public final class DifficultyPart implements Listener {
     }
 
     void cleanup(CommandSender sender) {
+        // Folia: the mobs of all worlds cannot be read from one thread
+        if (Vystorm.vystorm_core.schedule.TaskGroup.regionThreaded()) { lang.send(sender, "folia-off"); return; }
         attributesPaused = true;
         int n = mobs.cleanup(Bukkit.getWorlds());
         lang.send(sender, "cleanup", "count", n, "label", commandLabel);
@@ -1268,7 +1280,14 @@ public final class DifficultyPart implements Listener {
 
     /** Passes a command to vanilla {@code /minecraft:difficulty} with the same sender. */
     void vanilla(CommandSender sender, String args) {
-        Bukkit.dispatchCommand(sender, "minecraft:difficulty" + (args == null || args.isBlank() ? "" : " " + args.trim()));
+        String line = "minecraft:difficulty" + (args == null || args.isBlank() ? "" : " " + args.trim());
+        if (Vystorm.vystorm_core.schedule.TaskGroup.regionThreaded()) {
+            // Folia: a player's command on his own thread, any other sender's as the console on the global thread
+            var tasks = core.tasks().of(host, "difficulty");
+            if (sender instanceof Player p) tasks.command(p, line); else tasks.console(line);
+            return;
+        }
+        Bukkit.dispatchCommand(sender, line);
     }
 
     Set<Feature> offSwitches() { Feature.Switches s = switches; return s == null ? EnumSet.noneOf(Feature.class) : s.off(); }

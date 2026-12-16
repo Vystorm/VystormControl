@@ -49,6 +49,7 @@ action:
 result:
   ok: "Erledigt."
   failed: "Das hat nicht geklappt."
+  folia-off: "Auf Folia nicht verfügbar: dafür müsste der Server viele Regionen auf einmal anfassen."
   no-permission: "Das darfst du nicht."
   no-permission-node: "Fehlende Berechtigung: {node}"
   needs-confirm: "Das braucht eine Bestätigung: klicke im Bestätigungsdialog noch einmal."
@@ -308,6 +309,13 @@ commands:
         description: "Das Server-Menü öffnen (auf einer Seite)"
         args:
           page: SEITE
+      inventory:
+        name: inventory
+        aliases: []
+        description: "Inventar oder Endertruhe eines Spielers ansehen (nur lesend)"
+        args:
+          player: PLAYER
+          which: "inventory|ender"
       log:
         name: log
         aliases: []
@@ -424,6 +432,15 @@ player:
   whitelisted: "Whitelist"
   other: "Anderer Spieler..."
   other-hint: "öffnet die Spielerauswahl"
+  inventory: "Inventar"
+  inventory-title: "Inventar: {player}"
+  ender-title: "Endertruhe: {player}"
+  inventory-live: "Aktuelle Kopie (jetzt online)"
+  inventory-saved: "Gespeichert, als {player} ging: {time}"
+  inventory-none: "<red>Noch kein gespeichertes Inventar von {player}: es wird gespeichert, wenn ein Spieler geht."
+  inventory-readonly: "Nur lesend: nichts kann genommen oder geändert werden."
+  inventory-show-ender: "Endertruhe zeigen"
+  inventory-show-main: "Inventar zeigen"
   group-mode: "Spielmodus"
   group-move: "Bewegen"
   group-items: "Items und Effekte"
@@ -985,6 +1002,7 @@ difficulty:
   profile-set: "<green>{id}: {key} = {value}"
   bad-number: "<red>„{value}“ ist keine Zahl."
   cleanup: "<yellow>Modifikatoren von {count} Mobs entfernt. Bis /{label} reload oder einem Neustart wird kein Mob verändert; schalte mob-attributes.enabled aus, damit es so bleibt."
+  folia-off: "Auf Folia nicht verfügbar: dafür müsste der Server viele Regionen auf einmal anfassen."
   reloaded: "<green>Einstellungen, Welten und {profiles} Profile neu gelesen."
   summary-line: "{setting}: {value}"
   summary-vanilla: "Ändert nichts"
@@ -1344,10 +1362,12 @@ items:
 switch-names:
   hide-denied: "Gesperrte Seiten ausblenden"
   worlds-link: "Verbindung zu Vystorm Worlds"
+  inventory-copies: "Inventar-Kopien"
   day-length: "Tageslänge pro Welt"
 switches:
   hide-denied: "Seiten, die ein Betrachter nicht nutzen darf, werden ausgeblendet. Aus: ausgegraut mit der fehlenden Berechtigung."
   worlds-link: "Welten, die Vystorm Worlds verwaltet, zeigen das an und öffnen dessen Menü (nur lesend)."
+  inventory-copies: "Speichert Inventar und Endertruhe jedes Spielers, wenn er geht, damit Admins sie auch offline ansehen können (nur lesend)."
   day-length: "Welten mit eigener Tageslänge laufen auf Controls Uhr. Aus: alle Welten laufen in Vanilla-Geschwindigkeit; die Längen bleiben gespeichert."
 sky:
   day-title: "Tag und Mond"

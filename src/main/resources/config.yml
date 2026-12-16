@@ -18,6 +18,10 @@ log:
 # Read Vystorm Worlds' settings (read only): worlds it manages show "managed by Vystorm Worlds" and open its menu.
 worlds-link: true
 
+# Save a copy of each player's inventory and ender chest when they leave, so admins can look at it while they are
+# offline (/vcontrol inventory NAME, or the player page). Read only; online players are always shown live.
+inventory-copies: true
+
 # Day length per world (/vcontrol world > Time): Control runs the clock itself in worlds with a day or night length
 # other than vanilla's 10 + 10 minutes (the game rule advance_time stays off there; sleeping still skips the night).
 # Off: every world runs at vanilla speed again; the chosen lengths stay saved in data/day-length.yml.

@@ -775,7 +775,7 @@ final class WorldMenu {
                     Location at = new Location(w, pos.at().x(), pos.at().y(), pos.at().z(), pos.yaw(), 0);
                     ActionResult r = then.apply(viewer, at);
                     if (r.code().equals(ActionResult.NEEDS_CONFIRM) && needsConfirm != null) {
-                        Bukkit.getScheduler().runTaskLater(plugin.owner(), () -> { if (viewer.isOnline()) needsConfirm.accept(viewer, at); }, 2L);
+                        plugin.tasks().entityLater(viewer, 2L, () -> { if (viewer.isOnline()) needsConfirm.accept(viewer, at); });
                         return Result.ok();
                     }
                     plugin.state().of(viewer.getUniqueId()).notice = r.isOk() ? null : r.message();

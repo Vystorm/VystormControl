@@ -87,7 +87,7 @@ final class PlayerMenu {
                     .onClick((viewer, target, click) -> {
                         UUID id = target.getUniqueId();
                         String name = target.getName();
-                        Bukkit.getScheduler().runTask(plugin.owner(), () -> { if (viewer.isOnline()) open(viewer, id, name); });
+                        plugin.tasks().entity(viewer, () -> { if (viewer.isOnline()) open(viewer, id, name); });
                         return Vystorm.vystorm_core.playermenu.PlayerMenu.Result.CLOSE;
                     }).build());
         } catch (RuntimeException | LinkageError failure) { plugin.owner().getLogger().fine("Player menu entry not registered: " + failure); }
@@ -148,7 +148,7 @@ final class PlayerMenu {
                     view.picked = true;
                     return Result.ok();
                 }).build();
-        PickReturn after = PickReturn.to(p -> {
+        PickReturn after = FullMode.back(plugin, p -> {
             ControlState.View view = plugin.state().of(p.getUniqueId());
             if (view.picked || back) { view.picked = false; reopen(p); }
             else { view.nextForm = null; plugin.home().open(p); }
@@ -282,6 +282,13 @@ final class PlayerMenu {
         if (on && shown(viewer, PlayerAction.ATTRIBUTE, true)) more.add(formTile(v, PlayerAction.ATTRIBUTE, lang.ref("items.attributes")).grow(1));
         if (on && shown(viewer, PlayerAction.SUMMON, true) && Look.picker(CorePicks.Kind.ENTITY)) more.add(formTile(v, PlayerAction.SUMMON, lang.ref("items.summon")).grow(1));
         if (!more.isEmpty()) card.child(Ui.row().gap(4).children(more.toArray(Ui.Element[]::new)));
+        if (viewer.hasPermission(InventoryCopies.NODE) && (on || plugin.inventoryCopies().load(off.getUniqueId()) != null)) {
+            UUID target = off.getUniqueId();
+            card.child(Ui.button("inventory").label(lang.ref("player.inventory")).onClick(a -> {
+                a.closeAndThen(q -> plugin.inventoryCopies().open(q, target, name, false));
+                return Result.ok();
+            }));
+        }
         card.child(Ui.button("other").label(lang.ref("player.other")).onClick(a -> { pick(a.player(), a, true); return Result.ok(); }));
         card.child(Look.small(Ui.text(ctx.text("player.other-hint")).style(Ui.TextStyle.MUTED)));
     }

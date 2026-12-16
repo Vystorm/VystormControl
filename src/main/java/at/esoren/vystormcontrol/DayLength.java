@@ -62,7 +62,7 @@ final class DayLength implements Listener {
 
     private final FullMode plugin;
     private final Map<String, Setting> settings = new LinkedHashMap<>();
-    private final Map<String, Run> runs = new HashMap<>();
+    private final Map<String, Run> runs = new java.util.concurrent.ConcurrentHashMap<>();
     private TaskGroup tasks;
     private boolean enabled = true;
     private long ticks;
@@ -79,14 +79,14 @@ final class DayLength implements Listener {
     }
 
     /** Plugin disable: every driven world gets the admin's own clock choice back; the settings stay saved. */
-    void stop() {
+    synchronized void stop() {
         releaseAll();
         if (tasks != null) tasks.cancel();
         tasks = null;
     }
 
     /** The config switch {@code day-length}; off restores vanilla clocks at once, on drives again from the next tick. */
-    void enabled(boolean on) {
+    synchronized void enabled(boolean on) {
         if (enabled && !on) releaseAll();
         enabled = on;
     }
@@ -105,7 +105,7 @@ final class DayLength implements Listener {
     // ---- reading
 
     /** The world's setting (a copy; vanilla 10 + 10 when none is set). */
-    Setting setting(World w) {
+    synchronized Setting setting(World w) {
         Setting s = settings.get(w.getName());
         if (s != null) return s.copy();
         Setting fresh = new Setting();
@@ -114,14 +114,14 @@ final class DayLength implements Listener {
     }
 
     /** The driver runs this world's clock (custom length, feature on). */
-    boolean custom(World w) {
+    synchronized boolean custom(World w) {
         Setting s = settings.get(w.getName());
         Run run = runs.get(w.getName());
         return enabled && s != null && s.custom() && (run == null || !run.broken);
     }
 
     /** Whether the clock of this world runs (the admin's choice while the driver owns it, else the game rule). */
-    boolean clockRuns(World w) {
+    synchronized boolean clockRuns(World w) {
         if (custom(w)) return !settings.get(w.getName()).stopped;
         return Boolean.TRUE.equals(rule(w, ADVANCE));
     }
@@ -156,7 +156,7 @@ final class DayLength implements Listener {
     // ---- writing (called by DurationActions inside Core's action runner)
 
     /** Sets the lengths; 10 + 10 is the same as {@link #reset}. */
-    void set(World w, int day, int night) {
+    synchronized void set(World w, int day, int night) {
         String name = w.getName();
         Setting original = settings.get(name);
         Setting s = original == null ? null : original.copy();
@@ -179,7 +179,7 @@ final class DayLength implements Listener {
     }
 
     /** Vanilla speed: the rule gets the admin's clock choice back, the claim is released, the setting removed. */
-    void reset(World w) {
+    synchronized void reset(World w) {
         String name = w.getName();
         Setting s = settings.remove(name);
         try { save(); }
@@ -192,7 +192,7 @@ final class DayLength implements Listener {
     }
 
     /** The clock stop of a driven world (the rule stays off; the driver stops or runs). */
-    void clock(World w, boolean runs) {
+    synchronized void clock(World w, boolean runs) {
         Setting s = settings.get(w.getName());
         if (s == null) return;
         boolean previous = s.stopped;
@@ -219,7 +219,8 @@ final class DayLength implements Listener {
 
     // ---- the driver
 
-    private void tick() {
+    /** Commands (Folia: any player's thread) and the clock (global thread) take turns on the settings. */
+    private synchronized void tick() {
         if (!enabled || settings.isEmpty()) return;
         ticks++;
         for (Map.Entry<String, Setting> e : settings.entrySet()) {
@@ -291,7 +292,8 @@ final class DayLength implements Listener {
         w.setFullTime(now + amount);
         r.carry = 0;
         r.skippedAt = ticks;
-        if (wake) for (Player p : w.getPlayers()) if (p.isSleeping()) p.wakeup(false);
+        // each sleeper on his own thread (Folia); at once on the main thread elsewhere
+        if (wake) for (Player p : w.getPlayers()) FullMode.runFor(plugin, p, () -> { if (p.isSleeping()) p.wakeup(false); });
         if (Boolean.TRUE.equals(rule(w, WEATHER_CYCLE)) && w.hasStorm()) {
             w.setStorm(false);
             w.setThundering(false);
@@ -326,6 +328,11 @@ final class DayLength implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void woken(PlayerBedLeaveEvent event) {
         World w = event.getPlayer().getWorld();
+        // the world clock belongs to the global thread (Folia); on Paper this is the main thread already
+        FullMode.runGlobal(plugin, () -> wokenIn(w));
+    }
+
+    private synchronized void wokenIn(World w) {
         if (!custom(w)) return;
         Setting s = settings.get(w.getName());
         Run r = runs.get(w.getName());
@@ -338,7 +345,7 @@ final class DayLength implements Listener {
 
     private Path file() { return plugin.owner().getDataFolder().toPath().resolve("data").resolve("day-length.yml"); }
 
-    private void load() {
+    private synchronized void load() {
         settings.clear();
         YamlConfiguration y = plugin.core().data().files().readYaml(file(), plugin.owner().getLogger());
         if (y == null) return;

@@ -113,8 +113,9 @@ final class PlayerActions {
     ActionResult goTo(Player actor, Player t) {
         if (!t.isOnline()) return offline(actor, t.getName());
         String before = at(actor.getLocation());
-        return run(actor, goToPreview(actor, t), false, t.getUniqueId(), () -> actor.teleport(t.getLocation())
-                ? ActionResult.ok(t(actor, "action.done"), before, at(actor.getLocation())) : ActionResult.failed(t(actor, "player.refused.teleport")));
+        // Folia: his position is read on his thread, the admin moves on his own (FullMode.teleport)
+        return run(actor, goToPreview(actor, t), false, t.getUniqueId(), () -> FullMode.moved(plugin, actor,
+                FullMode.teleport(plugin, actor, t, t::getLocation), () -> ActionResult.ok(t(actor, "action.done"), before, at(actor.getLocation()))));
     }
 
     ActionPreview bringPreview(Player viewer, Player t) {
@@ -128,8 +129,8 @@ final class PlayerActions {
         if (!t.isOnline()) return offline(actor, t.getName());
         if (self(actor, t)) return ActionResult.failed(t(actor, "player.refused.self"));
         String before = at(t.getLocation());
-        return run(actor, bringPreview(actor, t), false, t.getUniqueId(), () -> t.teleport(actor.getLocation())
-                ? ActionResult.ok(t(actor, "action.done"), before, at(t.getLocation())) : ActionResult.failed(t(actor, "player.refused.teleport")));
+        return run(actor, bringPreview(actor, t), false, t.getUniqueId(), () -> FullMode.moved(plugin, actor,
+                FullMode.teleport(plugin, t, actor, actor::getLocation), () -> ActionResult.ok(t(actor, "action.done"), before, at(t.getLocation()))));
     }
 
     ActionPreview spectatePreview(Player viewer, Player t) {
@@ -143,6 +144,8 @@ final class PlayerActions {
         if (!t.isOnline()) return offline(actor, t.getName());
         if (self(actor, t)) return ActionResult.failed(t(actor, "player.refused.self"));
         GameMode before = actor.getGameMode();
+        // Folia: the spectator target is set at once, but the teleport to him only lands a moment later
+        if (FullMode.folia()) return ActionResult.failed(t(actor, "result.folia-off"));
         return run(actor, spectatePreview(actor, t), false, t.getUniqueId(), () -> {
             ControlState.View view = plugin.state().of(actor.getUniqueId());
             Location origin = actor.getLocation().clone();
@@ -169,7 +172,7 @@ final class PlayerActions {
                 .world(origin.getWorld().getName()).change(at(actor.getLocation()), at(origin)).build();
         return run(actor, preview, false, actor.getUniqueId(), () -> {
             if (actor.getGameMode() == GameMode.SPECTATOR) actor.setSpectatorTarget(null);
-            if (!actor.teleport(origin)) return ActionResult.failed(t(actor, "player.refused.teleport"));
+            if (!FullMode.move(plugin, actor, origin)) return ActionResult.failed(t(actor, "player.refused.teleport"));
             actor.setGameMode(view.spectateMode);
             view.spectateOrigin = null;
             view.spectateMode = null;

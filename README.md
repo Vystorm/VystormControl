@@ -1,7 +1,7 @@
 # Vystorm Control
 
 Free plugin for Paper 1.20.6 to 26.x, Purpur and Spigot 26.x, Java 21 or newer. Admin menus for things that are
-long commands in vanilla Minecraft. It needs [Vystorm Core](https://vystorm.net) 0.84.0 or newer with the required capabilities to start the admin menus.
+long commands in vanilla Minecraft. It needs [Vystorm Core](https://vystorm.net) 0.88.0 or newer with the required capabilities to start the admin menus. It also runs on Folia; there spreading players, spectating a player, whole-world entity counts and removal, and the mob cleanup are not available (they would touch many regions at once).
 
 `/vcontrol` (also in `/vadmin` and in `/vmenu` under Admin) opens the **home page**: World, Players and Server,
 a search over every action by its name and by the vanilla command word (`tp`, `ban`, `gamerule`, `forceload` ...),
@@ -29,7 +29,15 @@ join and effects, and has:
   on this player, Copy as command, Cancel and Run. Kick, ban, clear and kill always ask once more, checked on the
   server.
 
-Offline players can be banned, unbanned and whitelisted; the other tiles need the player online. Give item, adding an
+Offline players can be banned, unbanned and whitelisted, and their inventory and ender chest can be seen; the other tiles need the player online.
+
+**Inventory view** (`vystormcontrol.player.inventory`, op): the player page has an Inventory button, and
+`/vcontrol inventory NAME [ender]` opens the same view. It is read only: nothing can be taken, moved or changed. An
+online player is shown as he is now; for an offline player Control shows the copy it saved when he left (switch
+`inventory-copies`, on; files in `plugins/VystormControl/data/inventories`). Players who have not left since the
+switch was on have no copy yet.
+
+Give item, adding an
 effect or an enchantment and summon need Vystorm Core 0.74.0 or newer (its item and registry pickers); on an older Core
 those tiles and buttons are hidden and everything else works. Op and deop are never offered.
 
@@ -216,7 +224,7 @@ In spectator mode, without the resource pack or with screens off, the same pages
 - `/vcontrol` opens the home page; `/vcontrol world [world]` the World menu with that world chosen;
   `/vcontrol player [name]` the page of an online or known player (without a name: the player picker);
   `/vcontrol server [page]` the Server menu (`whitelist`, `bans`, `saves`, `datapacks`, `tick`, `forceload`, `info`).
-- `/vcontrol log [filter] [page]`, `/vcontrol reload`.
+- `/vcontrol inventory NAME [ender]`, `/vcontrol log [filter] [page]`, `/vcontrol reload`.
 
 There is no `/control` alias: other plugins use that name.
 

@@ -224,11 +224,19 @@ final class WorldTools {
     }
 
     ActionResult teleport(Player actor, Location to) {
+        if (to != null && FullMode.folia() && !Vystorm.vystorm_core.schedule.TaskGroup.owns(to)) {
+            // Folia: the landing is checked on the thread of its region, then the admin is moved
+            plugin.tasks().region(to, () -> {
+                if (!safeLanding(to)) { if (actor.isOnline()) actor.sendMessage(t(actor, "entries.refused.spot")); return; }
+                FullMode.move(plugin, actor, to);
+            });
+            return ActionResult.ok(t(actor, "action.done"));
+        }
         if (to == null || !safeLanding(to)) return ActionResult.failed(t(actor, "entries.refused.spot"));
         World w = to.getWorld();
         String before = PlayerActions.at(actor.getLocation());
-        return run(actor, teleportPreview(actor, w, to), false, () -> actor.teleport(to)
-                ? ActionResult.ok(t(actor, "action.done"), before, PlayerActions.at(to)) : ActionResult.failed(t(actor, "player.refused.teleport")));
+        return run(actor, teleportPreview(actor, w, to), false, () -> FullMode.moved(plugin, actor,
+                FullMode.teleport(plugin, actor, null, () -> to), () -> ActionResult.ok(t(actor, "action.done"), before, PlayerActions.at(to))));
     }
 
     // ---- Place
@@ -298,7 +306,13 @@ final class WorldTools {
     /** The loaded entities in scope: the whole world ({@code radius} 0) or a sphere around {@code center}; never players. */
     static List<Entity> inScope(World w, Location center, int radius) {
         List<Entity> out = new ArrayList<>();
-        Iterable<Entity> all = radius <= 0 || center == null ? w.getEntities() : w.getNearbyEntities(center, radius, radius, radius);
+        if (FullMode.folia()) {
+            // Folia: no whole-world entity list; a radius works where this thread owns the area (the admin's region)
+            if (radius <= 0 || center == null || !Vystorm.vystorm_core.schedule.TaskGroup.owns(center)) return out;
+        }
+        Iterable<Entity> all;
+        try { all = radius <= 0 || center == null ? w.getEntities() : w.getNearbyEntities(center, radius, radius, radius); }
+        catch (RuntimeException otherRegion) { if (FullMode.folia()) return out; throw otherRegion; }
         double r2 = (double) radius * radius;
         for (Entity e : all) {
             if (e instanceof Player) continue;

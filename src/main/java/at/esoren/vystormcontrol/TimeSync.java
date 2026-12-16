@@ -18,7 +18,7 @@ import org.bukkit.configuration.file.YamlConfiguration;
  */
 final class TimeSync {
     private final FullMode plugin;
-    private String source;
+    private volatile String source;
     private TaskGroup tasks;
 
     TimeSync(FullMode plugin) { this.plugin = plugin; }
@@ -98,7 +98,7 @@ final class TimeSync {
         }
     }
 
-    private List<World> cached;
+    private volatile List<World> cached;
 
     // ---- data/time-sync.yml
 

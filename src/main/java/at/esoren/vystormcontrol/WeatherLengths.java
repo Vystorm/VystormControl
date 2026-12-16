@@ -49,7 +49,7 @@ final class WeatherLengths {
     // ---- reading and writing
 
     /** The world's ranges (vanilla where none is set). */
-    Map<Sky.Kind, Sky.Range> ranges(World w) {
+    synchronized Map<Sky.Kind, Sky.Range> ranges(World w) {
         Map<Sky.Kind, Sky.Range> out = new EnumMap<>(Sky.VANILLA);
         Map<Sky.Kind, Sky.Range> own = worlds.get(w.getName());
         if (own != null) out.putAll(own);
@@ -57,12 +57,12 @@ final class WeatherLengths {
     }
 
     /** At least one range differs from vanilla's. */
-    boolean custom(World w) {
+    synchronized boolean custom(World w) {
         Map<Sky.Kind, Sky.Range> own = worlds.get(w.getName());
         return own != null && !own.isEmpty();
     }
 
-    void set(World w, Sky.Kind kind, Sky.Range range) {
+    synchronized void set(World w, Sky.Kind kind, Sky.Range range) {
         Map<Sky.Kind, Sky.Range> previous = worlds.get(w.getName());
         Map<Sky.Kind, Sky.Range> own = new EnumMap<>(Sky.Kind.class);
         if (previous != null) own.putAll(previous);
@@ -80,14 +80,15 @@ final class WeatherLengths {
     }
 
     /** "vanilla lengths" */
-    void reset(World w) {
+    synchronized void reset(World w) {
         var previous = worlds.remove(w.getName());
         if (previous != null) persist(w, previous);
     }
 
     // ---- the draw
 
-    private void tick() {
+    /** Commands (Folia: any player's thread) and the weather clock (global thread) take turns on the ranges. */
+    private synchronized void tick() {
         if (worlds.isEmpty()) return;
         for (Map.Entry<String, Map<Sky.Kind, Sky.Range>> e : worlds.entrySet()) {
             World w = Bukkit.getWorld(e.getKey());
@@ -118,7 +119,7 @@ final class WeatherLengths {
 
     private Path file() { return plugin.owner().getDataFolder().toPath().resolve("data").resolve("weather-lengths.yml"); }
 
-    private void load() {
+    private synchronized void load() {
         worlds.clear();
         YamlConfiguration y = plugin.core().data().files().readYaml(file(), plugin.owner().getLogger());
         if (y == null) return;

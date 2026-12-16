@@ -151,7 +151,7 @@ final class MoveForms {
                     for (PickedPlayer c : picks.chosen()) st.spread.put(c.id(), c.name());
                     return Result.ok();
                 }).build();
-        from.closeAndThen(p -> plugin.core().gui().pickers().players(plugin.owner(), p, pick, PickReturn.to(q -> plugin.playerMenu().reopen(q))));
+        from.closeAndThen(p -> plugin.core().gui().pickers().players(plugin.owner(), p, pick, FullMode.back(plugin, q -> plugin.playerMenu().reopen(q))));
         return Result.ok();
     }
 

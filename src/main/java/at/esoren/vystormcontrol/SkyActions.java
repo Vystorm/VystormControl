@@ -50,9 +50,10 @@ final class SkyActions {
     }
 
     private ActionResult run(CommandSender actor, ActionPreview p, String target, Supplier<ActionResult> action) {
-        ActionResult r = plugin.core().admin().actions().run(plugin.owner(), actor, p, false, () -> {
+        // world clocks and weather: on the global thread (Folia)
+        ActionResult r = plugin.core().admin().actions().run(plugin.owner(), actor, p, false, () -> FullMode.global(plugin, actor, () -> {
             try { return action.get(); } catch (java.io.UncheckedIOException failure) { return ActionResult.failed(t(actor, "difficulty.save-failed")); }
-        });
+        }));
         if (r.isOk() && actor instanceof Player admin) plugin.used(admin, Catalog.ofAction(p.id()), target, target);
         return r;
     }

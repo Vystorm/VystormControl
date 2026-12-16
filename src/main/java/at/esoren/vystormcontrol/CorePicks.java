@@ -77,7 +77,7 @@ final class CorePicks {
     /** From a chest: Core's picker (its own chest without screens); afterwards {@code then} runs with the admin. */
     static void open(FullMode plugin, Player viewer, Kind kind, String target, ItemStack forItem, Consumer<Player> then) {
         EntryPick pick = build(plugin, viewer, kind, target, forItem);
-        PickReturn back = PickReturn.to(then);
+        PickReturn back = FullMode.back(plugin, then);
         if (kind == Kind.ITEM) plugin.core().gui().pickers().items(plugin.owner(), viewer, pick, back);
         else plugin.core().gui().pickers().registry(plugin.owner(), viewer, pick, back);
     }

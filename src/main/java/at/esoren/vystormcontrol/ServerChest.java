@@ -109,7 +109,7 @@ final class ServerChest {
                 List.of(t(plugin, p, "server.whitelist.note")), null);
         c.put(4, Material.PLAYER_HEAD, t(plugin, p, "server.whitelist.add"), List.of(), (x, click) -> {
             x.closeInventory();
-            plugin.core().gui().pickers().players(plugin.owner(), x, plugin.serverMenu().whitelistPick(), PickReturn.to(q -> whitelist(plugin, q, 0)));
+            plugin.core().gui().pickers().players(plugin.owner(), x, plugin.serverMenu().whitelistPick(), FullMode.back(plugin, q -> whitelist(plugin, q, 0)));
         });
         search(plugin, c, p, 6, () -> whitelist(plugin, p, 0));
         List<OfflinePlayer> listed = ServerActions.whitelisted(v.serverSearch);
@@ -295,7 +295,7 @@ final class ServerChest {
         if (plugin.core().gui().pickers().available())
             c.put(4, Material.MAP, t(plugin, p, "server.forceload.add-area"), List.of(t(plugin, p, "server.forceload.note", "max", ServerActions.MAX_FORCELOAD_AREA)), (x, click) -> {
                 x.closeInventory();
-                plugin.core().gui().pickers().world(plugin.owner(), x, plugin.serverMenu().areaPick(w, q -> forceload(plugin, q)), PickReturn.to(q -> forceload(plugin, q)));
+                plugin.core().gui().pickers().world(plugin.owner(), x, plugin.serverMenu().areaPick(w, q -> forceload(plugin, q)), FullMode.back(plugin, q -> forceload(plugin, q)));
             });
         if (!chunks.isEmpty())
             c.put(6, Material.TNT, t(plugin, p, "server.forceload.clear"), List.of(t(plugin, p, "chest.twice")), (x, click) -> {

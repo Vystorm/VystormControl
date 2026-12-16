@@ -49,6 +49,7 @@ action:
 result:
   ok: "Terminé."
   failed: "Cela n'a pas fonctionné."
+  folia-off: "Indisponible sur Folia : cela toucherait de nombreuses régions du serveur à la fois."
   no-permission: "Vous ne pouvez pas faire cela."
   no-permission-node: "Permission manquante : {node}"
   needs-confirm: "Une confirmation est requise : cliquez à nouveau dans la boîte de confirmation."
@@ -308,6 +309,13 @@ commands:
         description: "Ouvrir le menu Serveur (sur une page)"
         args:
           page: PAGE
+      inventory:
+        name: inventory
+        aliases: []
+        description: "Voir l'inventaire ou le coffre de l'Ender d'un joueur (lecture seule)"
+        args:
+          player: PLAYER
+          which: "inventory|ender"
       log:
         name: log
         aliases: []
@@ -424,6 +432,15 @@ player:
   whitelisted: "Liste blanche"
   other: "Autre joueur..."
   other-hint: "ouvre le sélecteur de joueurs"
+  inventory: "Inventaire"
+  inventory-title: "Inventaire : {player}"
+  ender-title: "Coffre de l'Ender : {player}"
+  inventory-live: "Copie en direct (en ligne)"
+  inventory-saved: "Enregistré quand {player} est parti : {time}"
+  inventory-none: "<red>Pas encore d'inventaire enregistré pour {player} : il est enregistré quand un joueur part."
+  inventory-readonly: "Lecture seule : rien ne peut être pris ni modifié."
+  inventory-show-ender: "Montrer le coffre de l'Ender"
+  inventory-show-main: "Montrer l'inventaire"
   group-mode: "Mode de jeu"
   group-move: "Déplacer"
   group-items: "Objets et effets"
@@ -985,6 +1002,7 @@ difficulty:
   profile-set: "<green>{id} : {key} = {value}"
   bad-number: "<red>« {value} » n'est pas un nombre."
   cleanup: "<yellow>Modificateurs retirés de {count} mobs. Aucun mob n'est changé jusqu'à /{label} reload ou un redémarrage ; désactive mob-attributes.enabled pour que cela reste ainsi."
+  folia-off: "Indisponible sur Folia : cela toucherait de nombreuses régions du serveur à la fois."
   reloaded: "<green>Réglages, mondes et {profiles} profils relus."
   summary-line: "{setting} : {value}"
   summary-vanilla: "Ne change rien"
@@ -1344,10 +1362,12 @@ items:
 switch-names:
   hide-denied: "Masquer les pages interdites"
   worlds-link: "Lien avec Vystorm Worlds"
+  inventory-copies: "Copies d'inventaire"
   day-length: "Durée du jour par monde"
 switches:
   hide-denied: "Les pages qu'un joueur ne peut pas utiliser sont masquées. Désactivé : affichées en gris avec la permission manquante."
   worlds-link: "Les mondes gérés par Vystorm Worlds l'indiquent et ouvrent son menu (lecture seule)."
+  inventory-copies: "Enregistre l'inventaire et le coffre de l'Ender de chaque joueur quand il part, pour que les admins puissent les voir hors ligne (lecture seule)."
   day-length: "Les mondes avec leur propre durée du jour suivent l'horloge de Control. Désactivé : tous les mondes tournent à la vitesse vanilla ; les durées restent enregistrées."
 sky:
   day-title: "Jour et lune"

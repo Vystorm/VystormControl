@@ -17,12 +17,13 @@ final class Contributors {
 
     private record Hit(long time, double factor, double damage) {}
 
-    private final Map<UUID, Map<UUID, Hit>> hits = new HashMap<>();
+    /** Hits from every region's damage events (Folia: several threads). */
+    private final Map<UUID, Map<UUID, Hit>> hits = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** A hit of {@code player} on {@code mob}; {@code damage} adds to what the player dealt before (negative counts as 0). */
     void hit(UUID mob, UUID player, double xpFactor, double damage, long now) {
         double dealt = Double.isFinite(damage) ? Math.max(0, damage) : 0;
-        hits.computeIfAbsent(mob, k -> new HashMap<>()).merge(player, new Hit(now, xpFactor, dealt),
+        hits.computeIfAbsent(mob, k -> new java.util.concurrent.ConcurrentHashMap<>()).merge(player, new Hit(now, xpFactor, dealt),
                 (old, hit) -> new Hit(hit.time(), hit.factor(), old.damage() + hit.damage()));
     }
 

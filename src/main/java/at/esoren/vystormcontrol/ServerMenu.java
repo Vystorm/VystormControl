@@ -284,7 +284,7 @@ final class ServerMenu {
     /** Core's player picker (online, recent, search: also players who are offline now); the choice goes on the whitelist. */
     private Result pickForWhitelist(PanelAction from) {
         PlayerPick pick = whitelistPick();
-        PickReturn after = PickReturn.to(this::open);
+        PickReturn after = FullMode.back(plugin, this::open);
         from.closeAndThen(p -> plugin.core().gui().pickers().players(plugin.owner(), p, pick, after));
         return Result.ok();
     }
@@ -638,9 +638,9 @@ final class ServerMenu {
                     ActionResult r = plugin.serverActions().forceArea(viewer, w, x1, z1, x2, z2, false);
                     if (r.code().equals(ActionResult.NEEDS_CONFIRM)) {
                         String text = plugin.serverActions().forceAreaPreview(viewer, w, x1, z1, x2, z2).text();
-                        Bukkit.getScheduler().runTaskLater(plugin.owner(), () -> {
+                        plugin.tasks().entityLater(viewer, 2L, () -> {
                             if (viewer.isOnline()) askConfirm(viewer, text, (pl, ok) -> plugin.serverActions().forceArea(pl, w, x1, z1, x2, z2, ok), reopen);
-                        }, 2L);
+                        });
                         return Result.ok();
                     }
                     plugin.state().of(viewer.getUniqueId()).notice = r.isOk() ? r.message() : r.message().isEmpty() ? plugin.lang().plain(viewer, "result." + r.code()) : r.message();

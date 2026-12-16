@@ -2,6 +2,7 @@ name: VystormControl
 version: '${version}'
 main: at.esoren.vystormcontrol.ControlPlugin
 api-version: '1.20.6'
+folia-supported: true
 author: Esoren
 depend: [vystorm_core]
 softdepend: [VystormWorlds, VystormPortals, VystormDifficulty, VystormChat]
@@ -28,6 +29,7 @@ permissions:
       vystormcontrol.player.kill: true
       vystormcontrol.player.spreadplayers: true
       vystormcontrol.player.transfer: true
+      vystormcontrol.player.inventory: true
   vystormcontrol.player.gamemode:
     description: Change a player's game mode (also needs minecraft.command.gamemode).
     default: op
@@ -185,6 +187,9 @@ permissions:
     default: op
   vystormcontrol.player.spreadplayers:
     description: Spread chosen players around a centre, always with a confirm (also needs minecraft.command.spreadplayers).
+    default: op
+  vystormcontrol.player.inventory:
+    description: "See a player's inventory and ender chest, read only (for offline players the copy saved when they left)."
     default: op
   vystormcontrol.player.transfer:
     description: Send a player to a server of the config list transfer.targets, always with a confirm (also needs minecraft.command.transfer).

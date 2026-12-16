@@ -110,8 +110,8 @@ final class MoveActions {
         if (!t.isOnline()) return offline(actor, t.getName());
         if (to == null || to.getWorld() == null) return ActionResult.failed(t(actor, "entries.refused.spot"));
         String before = PlayerActions.at(t.getLocation());
-        return run(actor, spotPreview(actor, t, to), false, t.getUniqueId(), () -> t.teleport(to)
-                ? ActionResult.ok(t(actor, "action.done"), before, PlayerActions.at(to)) : ActionResult.failed(t(actor, "player.refused.teleport")));
+        return run(actor, spotPreview(actor, t, to), false, t.getUniqueId(), () -> FullMode.moved(plugin, actor,
+                FullMode.teleport(plugin, t, null, () -> to), () -> ActionResult.ok(t(actor, "action.done"), before, PlayerActions.at(to))));
     }
 
     // ---- teleport to the world spawn
@@ -130,8 +130,8 @@ final class MoveActions {
         if (!t.isOnline()) return offline(actor, t.getName());
         Location to = t.getWorld().getSpawnLocation().add(0.5, 0, 0.5);
         String before = PlayerActions.at(t.getLocation());
-        return run(actor, spawnPreview(actor, t), false, t.getUniqueId(), () -> t.teleport(to)
-                ? ActionResult.ok(t(actor, "action.done"), before, PlayerActions.at(to)) : ActionResult.failed(t(actor, "player.refused.teleport")));
+        return run(actor, spawnPreview(actor, t), false, t.getUniqueId(), () -> FullMode.moved(plugin, actor,
+                FullMode.teleport(plugin, t, null, () -> to), () -> ActionResult.ok(t(actor, "action.done"), before, PlayerActions.at(to))));
     }
 
     // ---- spread players
@@ -186,6 +186,8 @@ final class MoveActions {
         World w = center.getWorld();
         if (w == null) return ActionResult.failed(t(actor, "entries.refused.spot"));
         if (w.getEnvironment() == World.Environment.NETHER) return ActionResult.failed(t(actor, "entries.refused.spread-nether"));
+        // Folia: the free spots are read all over the area, in many regions at once
+        if (FullMode.folia()) return ActionResult.failed(t(actor, "result.folia-off"));
         List<Player> players = new ArrayList<>();
         for (UUID id : who.keySet()) {
             Player p = PlayerMenu.online(id);
@@ -218,6 +220,7 @@ final class MoveActions {
     ActionResult retrySpread(Player actor, boolean confirmed) {
         EntryState state = plugin.state().of(actor.getUniqueId()).entries;
         if (state.retryNames.isEmpty()) return ActionResult.failed(t(actor, "entries.refused.spread-none"));
+        if (FullMode.folia()) return ActionResult.failed(t(actor, "result.folia-off"));
         String names = String.join(", ", state.retryNames.values());
         var preview = preview(PlayerAction.SPREAD, names).text(t(actor, "entries.spread-retry") + ": " + names).build();
         return run(actor, preview, confirmed, null, () -> {

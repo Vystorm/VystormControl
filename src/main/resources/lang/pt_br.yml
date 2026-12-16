@@ -49,6 +49,7 @@ action:
 result:
   ok: "Pronto."
   failed: "Isso não funcionou."
+  folia-off: "Indisponível no Folia: isso mexeria em muitas regiões do servidor ao mesmo tempo."
   no-permission: "Você não pode fazer isso."
   no-permission-node: "Permissão ausente: {node}"
   needs-confirm: "Isso precisa de confirmação: clique de novo na caixa de confirmação."
@@ -308,6 +309,13 @@ commands:
         description: "Abrir o menu Servidor (em uma página)"
         args:
           page: PAGINA
+      inventory:
+        name: inventory
+        aliases: []
+        description: "Ver o inventário ou o baú do Ender de um jogador (somente leitura)"
+        args:
+          player: PLAYER
+          which: "inventory|ender"
       log:
         name: log
         aliases: []
@@ -424,6 +432,15 @@ player:
   whitelisted: "Whitelist"
   other: "Outro jogador..."
   other-hint: "abre o seletor de jogadores"
+  inventory: "Inventário"
+  inventory-title: "Inventário: {player}"
+  ender-title: "Baú do Ender: {player}"
+  inventory-live: "Cópia ao vivo (online agora)"
+  inventory-saved: "Salvo quando {player} saiu: {time}"
+  inventory-none: "<red>Ainda não há inventário salvo de {player}: ele é salvo quando um jogador sai."
+  inventory-readonly: "Somente leitura: nada pode ser pego ou alterado."
+  inventory-show-ender: "Mostrar baú do Ender"
+  inventory-show-main: "Mostrar inventário"
   group-mode: "Modo de jogo"
   group-move: "Mover"
   group-items: "Itens e efeitos"
@@ -985,6 +1002,7 @@ difficulty:
   profile-set: "<green>{id}: {key} = {value}"
   bad-number: "<red>“{value}” não é um número."
   cleanup: "<yellow>Modificadores removidos de {count} mobs. Nenhum mob muda até /{label} reload ou um reinício; desligue mob-attributes.enabled para que continue assim."
+  folia-off: "Indisponível no Folia: isso mexeria em muitas regiões do servidor ao mesmo tempo."
   reloaded: "<green>Configurações, mundos e {profiles} perfis lidos de novo."
   summary-line: "{setting}: {value}"
   summary-vanilla: "Não muda nada"
@@ -1344,10 +1362,12 @@ items:
 switch-names:
   hide-denied: "Ocultar páginas sem permissão"
   worlds-link: "Ligação com o Vystorm Worlds"
+  inventory-copies: "Cópias de inventário"
   day-length: "Duração do dia por mundo"
 switches:
   hide-denied: "Páginas que o jogador não pode usar ficam ocultas. Desligado: aparecem em cinza com a permissão que falta."
   worlds-link: "Mundos geridos pelo Vystorm Worlds mostram isso e abrem o menu dele (somente leitura)."
+  inventory-copies: "Salva o inventário e o baú do Ender de cada jogador quando ele sai, para que os admins possam vê-los offline (somente leitura)."
   day-length: "Mundos com duração do dia própria seguem o relógio do Control. Desligado: todos os mundos andam na velocidade vanilla; as durações ficam salvas."
 sky:
   day-title: "Dia e lua"

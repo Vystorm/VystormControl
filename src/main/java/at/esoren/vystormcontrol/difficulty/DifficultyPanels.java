@@ -28,7 +28,7 @@ final class DifficultyPanels {
     private final DifficultyPart plugin;
     private final Panels panels;
     /** The profile a player edits in the "profile" panel (the chest fallback gets only the player). */
-    private final Map<UUID, String> editing = new HashMap<>();
+    private final Map<UUID, String> editing = new java.util.concurrent.ConcurrentHashMap<>();
 
     DifficultyPanels(DifficultyPart plugin, PanelsInterface panelsPart) {
         this.plugin = plugin;
