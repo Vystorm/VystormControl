@@ -1,3 +1,8 @@
+## 0.8.1 (2026-12-17)
+
+- Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Commands, permissions, configs and saved data stay exactly the same.
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 0.8.0 (2026-12-16)
 
 - Runs on Folia. Player actions, menus, the dashboard and the difficulty rules work on each player's own thread there; teleports use Folia's asynchronous teleport (an open screen menu closes first, as on Paper; a refused teleport is reported in chat); day and weather lengths, time, weather, border, spawn and server actions from the menu run on the global thread (Folia answers "done" and reports a refusal in chat); forced chunks are set in their own region; mobs get their difficulty when their chunk loads. Not available on Folia (one line says so): spreading players and its retry, spectating a player, entity counts and removal for a whole world (a radius around you works), and `/vdifficulty cleanup`.
