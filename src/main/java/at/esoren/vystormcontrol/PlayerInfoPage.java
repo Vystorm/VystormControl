@@ -61,8 +61,7 @@ final class PlayerInfoPage {
                 return Result.ok();
             }));
         }
-        card.child(Ui.button("other").label(lang.ref("player.other")).onClick(a -> { pm.pick(a.player(), a, true); return Result.ok(); }));
-        card.child(Look.small(Ui.text(ctx.text("player.other-hint")).style(Ui.TextStyle.MUTED)));
+        card.child(Ui.button("other").label(lang.ref("player.other")).tooltip(lang.ref("player.other-hint")).onClick(a -> { pm.pick(a.player(), a, true); return Result.ok(); }));
     }
 
     private String first(OfflinePlayer off) {

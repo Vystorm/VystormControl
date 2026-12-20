@@ -95,12 +95,11 @@ final class WorldRulesPage {
             out.add(cats);
             Ui.Box left = Ui.col().gap(4).grow(3).child(Look.card(Ui.col()).child(list));
             pendingLines.forEach(left::child);
-            left.child(Look.small(Ui.text(ctx.text("rules.vanilla-note")).style(Ui.TextStyle.MUTED).maxLines(2)));
+            // 0.9.0: the vanilla comparison note stays in the chest only (it repeated on every visit)
             Ui.Box right = Ui.col().gap(4).grow(2).child(Look.card(detail));
             out.add(Ui.row().gap(8).children(left, right));
             return out.toArray(Ui.Element[]::new);
         }
-        detail.child(Ui.text(ctx.text("rules.vanilla-note")).style(Ui.TextStyle.MUTED));
         list.grow(3);
         Ui.Box bar = Ui.row().gap(8).children(search(v), Ui.text(ctx.text("rules.count", "shown", shown.size(), "all", all.size())).style(Ui.TextStyle.MUTED), changedOnly(v));
         out.add(bar);

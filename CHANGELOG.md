@@ -1,3 +1,13 @@
+## 0.9.0 (2026-12-20)
+
+- `/vcontrol` start page: the subtitle no longer repeats "Control" before the world and player counts, and the note under the lists is one short line ("Every change is written to the log: /vcontrol log.").
+- Player page: the "opens the player picker" line under "Other player..." is gone; the same hint now shows when you hover the button. The footer button reads "Copy command", as on the World page.
+- World page, Game rules: the long note comparing the menu with vanilla's Edit Game Rules screen is no longer shown on every visit (the chest menu keeps it on its book).
+- Shorter captions so nothing is cut on Vystorm Screens: "Joined" instead of "First joined", "Elsewhere" instead of "Other worlds", "Idle kick", "TPS 1/5/15m", and the difficulty caps (mob health, mob damage, damage taken, XP). French, Italian, Portuguese, Russian and German get shorter words for spawn point, tick rate, whitelist and forceload too.
+- World page tabs are at most 10 letters in every language, so none is cut: in German "Stufe" instead of "Schwierigkeit" and "Regeln" instead of "Spielregeln", in Portuguese "Nível" instead of "Dificuldade".
+- Player difficulty page (`/vdifficulty`): the tab reads "Difficulty" instead of repeating the "Your difficulty" heading inside it. The caps on the admin page (`/vdifficulty admin`) have shorter names.
+- Requires Vystorm Core 0.88.0 or newer.
+
 ## 0.8.1 (2026-12-17)
 
 - Inside: the code is split into smaller parts by feature, the way Vystorm Core is. Commands, permissions, configs and saved data stay exactly the same.

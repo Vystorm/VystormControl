@@ -116,7 +116,7 @@ final class DifficultyPanels {
             if (!d.allowed() && d.outcome() != Switching.Outcome.SAME) options.child(Ui.text(ctx.text(PartLang.key("menu.wait"), "time", DifficultyPart.waitText(d))));
         }
         return Panel.page(lang.ref("menu.title")).subtitle(lang.ref("menu.subtitle")).icon(Ui.item(Material.IRON_SWORD)).size(Panel.Size.MEDIUM)
-                .child(Ui.tabs("difficulty-tabs").tab("profiles", lang.ref("menu.choose"), choose, options)
+                .child(Ui.tabs("difficulty-tabs").tab("profiles", lang.ref("menu.tab"), choose, options)
                         .lazyTab("hub", lang.ref("hub")).onTab((a, tab) -> {
                             if ("hub".equals(tab)) a.closeAndThen(plugin::openHub);
                             return Result.ok();

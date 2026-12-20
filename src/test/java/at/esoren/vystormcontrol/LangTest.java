@@ -40,6 +40,39 @@ class LangTest {
         return out;
     }
 
+    /** 0.9.0: captions in Kv rows and tabs that Core screens cut above about 11 characters. */
+    static final List<String> CAPTIONS = List.of("player.spawn", "player.first", "server.info.tps", "server.info.whitelist", "server.info.idle",
+            "server.tick.rate", "detail.after", "detail.default", "detail.others", "stab.whitelist", "stab.forceload", "difficulty.menu.tab",
+            "difficulty.admin.cap-mob-health", "difficulty.admin.cap-mob-damage", "difficulty.admin.cap-player-damage", "difficulty.admin.cap-xp");
+
+    /** 0.9.0: the world page tabs (rules, time, weather, difficulty ...) stay at most 10 characters in every language. */
+    @Test
+    void givenSevenLanguages_whenWorldTabsRead_thenEachIsAtMostTenCharacters() {
+        for (String code : LANGUAGES) {
+            YamlConfiguration y = load(code);
+            var tabs = y.getConfigurationSection("tab");
+            assertNotNull(tabs, code);
+            for (String key : tabs.getKeys(false)) {
+                String s = tabs.getString(key);
+                assertTrue(s.codePointCount(0, s.length()) <= 10, code + " tab." + key + ": " + s);
+            }
+        }
+    }
+
+    @Test
+    void givenSevenLanguages_whenKvAndTabCaptionsRead_thenNoneIsCutOnAScreen() {
+        for (String code : LANGUAGES) {
+            YamlConfiguration y = load(code);
+            for (String key : CAPTIONS) {
+                String s = y.getString(key);
+                assertNotNull(s, code + " " + key);
+                assertTrue(s.codePointCount(0, s.length()) <= 12, code + " " + key + ": " + s);
+            }
+            String subtitle = y.getString("home.subtitle");
+            assertFalse(subtitle.startsWith("Control"), code + ": the home subtitle repeats the title: " + subtitle);
+        }
+    }
+
     @Test
     void givenSevenLanguages_whenCompared_thenSameKeysAndPlaceholders() {
         YamlConfiguration en = load("en");
