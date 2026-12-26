@@ -47,4 +47,44 @@ final class InventoryCopiesTest {
         assertNull(c.storage()[0]);
         assertNull(c.offhand());
     }
+
+    @Test
+    void aCopyOfAPlayerWhoLeftIsWrittenInTheBackgroundAndCountsAsSavedAtOnce(@TempDir Path dir) throws Exception {
+        java.util.List<Runnable> background = new java.util.ArrayList<>();
+        java.util.List<String> writes = new java.util.ArrayList<>();
+        InventoryCopies copies = new InventoryCopies(null, dir, background::add, (file, bytes) -> {
+            writes.add(file.getFileName().toString());
+            Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFiles.write(file, bytes);
+        });
+        UUID id = UUID.randomUUID();
+        copies.queue(id, "saved: 1700000000000\nstorage: []\narmor: []\nender: []\n");
+        assertFalse(Files.exists(dir.resolve(id + ".yml")), "nothing is written on the player's thread");
+        assertTrue(copies.has(id), "the player page offers the copy before it reaches the disk");
+        background.forEach(Runnable::run);
+        assertEquals(java.util.List.of(id + ".yml"), writes);
+        assertEquals(1700000000000L, InventoryCopies.read(dir, id, null).saved());
+        assertTrue(copies.has(id));
+        assertFalse(copies.has(UUID.randomUUID()));
+    }
+
+    @Test
+    void aPlayerWhoLeavesTwiceBeforeTheDiskCatchesUpKeepsTheNewerCopy(@TempDir Path dir) throws Exception {
+        java.util.List<Runnable> background = new java.util.ArrayList<>();
+        InventoryCopies copies = new InventoryCopies(null, dir, background::add, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFiles::write);
+        UUID id = UUID.randomUUID();
+        copies.queue(id, "saved: 1\n");
+        copies.queue(id, "saved: 2\n");
+        background.get(1).run();   // the later task may run first
+        background.get(0).run();
+        assertEquals(2L, InventoryCopies.read(dir, id, null).saved());
+    }
+
+    @Test
+    void waitingCopiesAreWrittenOnShutdown(@TempDir Path dir) throws Exception {
+        InventoryCopies copies = new InventoryCopies(null, dir, work -> { }, Vystorm.vystorm_core._coreMethods.dataStorage.AtomicFiles::write);
+        UUID id = UUID.randomUUID();
+        copies.queue(id, "saved: 3\n");
+        copies.flush();
+        assertEquals(3L, InventoryCopies.read(dir, id, null).saved());
+    }
 }

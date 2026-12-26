@@ -18,7 +18,7 @@ import org.junit.jupiter.api.Test;
 
 /** The seven language files: same keys, same placeholders, list shapes, and every key the code uses exists. */
 class LangTest {
-    static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     private static final Pattern PLACEHOLDER = Pattern.compile("\\{[a-z_-]+}");
     /** lang.send(x, "key" / lang.plain(x, "key" / component / lines / actionBar, lang.ref("key"), ctx.text("key". */
     private static final Pattern USED = Pattern.compile("(?:lang(?:\\(\\))?\\.(?:send|plain|component|lines|actionBar)\\([^,()]+(?:\\([^()]*\\))?,\\s*|lang(?:\\(\\))?\\.ref\\(|ctx\\.text\\(|PartLang\\.key\\()\"([a-z0-9_.-]+)\"");

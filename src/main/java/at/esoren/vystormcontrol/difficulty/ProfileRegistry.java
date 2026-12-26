@@ -1,5 +1,6 @@
 package at.esoren.vystormcontrol.difficulty;
 
+import Vystorm.vystorm_core.config.YamlFilesInterface;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
@@ -26,12 +27,24 @@ final class ProfileRegistry {
 
     private final Path folder;
     private final Writer writer;
+    private final YamlFilesInterface yaml;
     private final Logger log;
     private final Map<String, Profile> profiles = new LinkedHashMap<>();
     private final List<String> broken = new ArrayList<>();
     private int revision;
 
-    ProfileRegistry(Path folder, Writer writer, Logger log) { this.folder = folder; this.writer = writer; this.log = log; }
+    ProfileRegistry(Path folder, Writer writer, YamlFilesInterface yaml, Logger log) {
+        this.folder = folder; this.writer = writer; this.yaml = yaml; this.log = log;
+    }
+
+    /**
+     * Why a file could not be read: Core's "line L, column C: problem" for a YAML error, else the reader's message
+     * (Control's own checks, such as an unknown flag, or an IO failure).
+     */
+    static String why(YamlFilesInterface yaml, Path file, Exception failure) {
+        String syntax = yaml.problem(file.toFile());
+        return syntax != null ? syntax : String.valueOf(failure.getMessage()).strip();
+    }
 
     void load() throws IOException {
         Map<String, Profile> previous = new LinkedHashMap<>(profiles);
@@ -56,7 +69,7 @@ final class ProfileRegistry {
             } catch (InvalidConfigurationException | IOException unreadable) {
                 broken.add(id);
                 if (previous.containsKey(id)) profiles.put(id, previous.get(id));
-                log.severe("profiles/" + name + " could not be read; keeping the last working version if available: " + YamlCheck.describe(unreadable.getMessage()));
+                log.severe("profiles/" + name + " could not be read; keeping the last working version if available: " + why(yaml, f, unreadable));
             }
         }
         if (!profiles.containsKey(Profile.VANILLA) && !broken.contains(Profile.VANILLA)) save(Profile.vanilla());

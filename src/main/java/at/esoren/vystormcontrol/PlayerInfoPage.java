@@ -54,7 +54,7 @@ final class PlayerInfoPage {
         if (on && pm.shown(viewer, PlayerAction.ATTRIBUTE, true)) more.add(pm.formTile(v, PlayerAction.ATTRIBUTE, lang.ref("items.attributes")).grow(1));
         if (on && pm.shown(viewer, PlayerAction.SUMMON, true) && Look.picker(CorePicks.Kind.ENTITY)) more.add(pm.formTile(v, PlayerAction.SUMMON, lang.ref("items.summon")).grow(1));
         if (!more.isEmpty()) card.child(Ui.row().gap(4).children(more.toArray(Ui.Element[]::new)));
-        if (viewer.hasPermission(InventoryCopies.NODE) && (on || pm.plugin.inventoryCopies().load(off.getUniqueId()) != null)) {
+        if (viewer.hasPermission(InventoryCopies.NODE) && (on || pm.plugin.inventoryCopies().has(off.getUniqueId()))) {
             UUID target = off.getUniqueId();
             card.child(Ui.button("inventory").label(lang.ref("player.inventory")).onClick(a -> {
                 a.closeAndThen(q -> pm.plugin.inventoryCopies().open(q, target, name, false));

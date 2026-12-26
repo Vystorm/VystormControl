@@ -187,7 +187,7 @@ public final class DifficultyPart implements Listener {
         lang = new PartLang(controlLang);
         threatKey = new NamespacedKey(host, "difficulty");
         var files = core.data().files();
-        profiles = new ProfileRegistry(getDataFolder().toPath().resolve("profiles"), files::write, getLogger());
+        profiles = new ProfileRegistry(getDataFolder().toPath().resolve("profiles"), files::write, core.data().yaml(), getLogger());
         try { profiles.load(); } catch (IOException failure) { getLogger().log(Level.SEVERE, "Profiles could not be read", failure); }
         loadWorlds();
         store = new PlayerStore(PlayerStore.file(getDataFolder().toPath().resolve("data").resolve("players.json"), files),
@@ -323,7 +323,7 @@ public final class DifficultyPart implements Listener {
             worldsBroken = false;
         } catch (org.bukkit.configuration.InvalidConfigurationException | IOException broken) {
             worldsBroken = true;
-            getLogger().severe("worlds.yml could not be read (" + YamlCheck.describe(broken.getMessage()) + "); it is not written until it is fixed. The previous settings remain active.");
+            getLogger().severe("worlds.yml could not be read (" + ProfileRegistry.why(core.data().yaml(), file, broken) + "); it is not written until it is fixed. The previous settings remain active.");
         }
     }
 

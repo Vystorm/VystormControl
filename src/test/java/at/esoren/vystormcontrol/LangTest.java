@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 
 /** Seven languages with the same keys and placeholders, tile labels at most 14 characters, every used key present. */
 class LangTest {
-    static final List<String> LANGUAGES = List.of("en", "de", "fr", "it", "pt_br", "ru", "zh_cn");
+    static final List<String> LANGUAGES = List.of("en", "de", "fr", "es", "it", "pt_br", "ru", "zh_cn");
     static final Pattern PLACEHOLDER = Pattern.compile("\\{[a-z]+}");
     static final List<String> TILES = List.of("tab.", "time.day", "time.noon", "time.sunset", "time.night", "time.midnight", "time.clock",
             "weather.clear", "weather.rain", "weather.thunder", "vanilla-difficulty.peaceful", "vanilla-difficulty.easy", "vanilla-difficulty.normal", "vanilla-difficulty.hard",

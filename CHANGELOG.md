@@ -1,3 +1,13 @@
+## 0.10.0 (2026-12-26)
+
+- Needs Vystorm Core 0.91.0 or newer.
+- YAML error handling for the difficulty profiles and worlds.yml now comes from Vystorm Core. A broken file is still left alone and named in the console with its line and column; the last working settings stay active.
+
+## 0.9.1 (2026-12-26)
+
+- Inventory copies (`inventory-copies`): when a player leaves, his inventory and ender chest are still copied at once, but the file is now written in the background and atomically, so a quit no longer makes the server wait for the disk. Copies still waiting are written on shutdown.
+- Player page: the "Inventory" button for an offline player only checks that a copy exists instead of reading the whole file every time the page opens.
+
 ## 0.9.0 (2026-12-20)
 
 - `/vcontrol` start page: the subtitle no longer repeats "Control" before the world and player counts, and the note under the lists is one short line ("Every change is written to the log: /vcontrol log.").

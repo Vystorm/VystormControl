@@ -2,6 +2,7 @@ package at.esoren.vystormcontrol.difficulty;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import Vystorm.vystorm_core.config.YamlFilesInterface;
 import Vystorm.vystorm_core.storage.VersionedStore;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -75,13 +76,31 @@ class StorageTest {
     }
 
     @Test void reloadKeepsPreviousRulesWhenAReplacementIsUnreadable(@TempDir Path dir) throws Exception {
-        ProfileRegistry registry = new ProfileRegistry(dir.resolve("profiles"), Files::write, Logger.getAnonymousLogger());
+        ProfileRegistry registry = new ProfileRegistry(dir.resolve("profiles"), Files::write, YamlFilesInterface.DEFAULT, Logger.getAnonymousLogger());
         registry.load();
         Profile previous = registry.get("relaxed");
         Files.writeString(registry.file("relaxed"), "mobs: [");
         registry.load();
         assertSame(previous, registry.get("relaxed"));
         assertTrue(registry.broken().contains("relaxed"));
+    }
+
+    @Test void givenABrokenProfile_whenLoaded_thenTheConsoleNamesLineAndColumnOrTheOwnProblem(@TempDir Path dir) throws Exception {
+        List<String> severe = new ArrayList<>();
+        Logger log = Logger.getAnonymousLogger();
+        log.setUseParentHandlers(false);
+        log.addHandler(new java.util.logging.Handler() {
+            @Override public void publish(java.util.logging.LogRecord r) { if (r.getLevel() == java.util.logging.Level.SEVERE) severe.add(r.getMessage()); }
+            @Override public void flush() {}
+            @Override public void close() {}
+        });
+        ProfileRegistry registry = new ProfileRegistry(dir, Files::write, YamlFilesInterface.DEFAULT, log);
+        Files.writeString(dir.resolve("syntax.yml"), "level: 4\nthis line has no colon\nother: 2\n");
+        registry.load();
+        assertEquals(1, severe.size(), severe.toString());
+        assertTrue(severe.get(0).startsWith("profiles/syntax.yml could not be read"), severe.get(0));
+        assertTrue(severe.get(0).endsWith(": line 3, column 1: could not find expected ':'"), severe.get(0));
+        assertEquals(List.of("syntax"), registry.broken());
     }
 
     @Test void explicitOverridesSurviveChangesAndSave() throws Exception {
@@ -94,7 +113,7 @@ class StorageTest {
     }
 
     @Test void editingMinimalProfileKeepsCommentsAndRejectsBadFlag(@TempDir Path dir) throws Exception {
-        var registry = new ProfileRegistry(dir, Files::write, Logger.getAnonymousLogger());
+        var registry = new ProfileRegistry(dir, Files::write, YamlFilesInterface.DEFAULT, Logger.getAnonymousLogger());
         var file = dir.resolve("custom.yml");
         Files.writeString(file, "# owner note\nlevel: 4\n");
         registry.load();
@@ -163,7 +182,7 @@ class StorageTest {
 
     @Test void givenAFreshFolder_whenLoaded_thenThePresetsAreWrittenOnceAndVanillaStays(@TempDir Path dir) throws Exception {
         Path folder = dir.resolve("profiles");
-        ProfileRegistry r = new ProfileRegistry(folder, Files::write, Logger.getAnonymousLogger());
+        ProfileRegistry r = new ProfileRegistry(folder, Files::write, YamlFilesInterface.DEFAULT, Logger.getAnonymousLogger());
         r.load();
         assertEquals(List.of("vanilla", "relaxed", "normal", "hard", "brutal"), r.ids());
         assertTrue(r.delete("brutal"));

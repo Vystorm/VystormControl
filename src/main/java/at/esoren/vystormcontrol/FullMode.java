@@ -303,8 +303,11 @@ public final class FullMode implements Listener {
     public void onDisable() {
         InventoryCopies copies = inventoryCopies;
         // Folia: only players this thread owns; the others were saved when they left or by their own region
-        if (copies != null) for (Player p : List.copyOf(Bukkit.getOnlinePlayers()))
-            if (Vystorm.vystorm_core.schedule.TaskGroup.owns(p)) copies.save(p);
+        if (copies != null) {
+            copies.flush();   // copies of players who left and are still waiting for the background write
+            for (Player p : List.copyOf(Bukkit.getOnlinePlayers()))
+                if (Vystorm.vystorm_core.schedule.TaskGroup.owns(p)) copies.saveNow(p);
+        }
         if (core != null) menus().saveFavourites();
         DayLength dl = dayLength;
         if (dl != null) dl.stop();

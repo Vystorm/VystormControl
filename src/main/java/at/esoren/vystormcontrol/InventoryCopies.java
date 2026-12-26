@@ -3,10 +3,8 @@ package at.esoren.vystormcontrol;
 import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -37,8 +35,23 @@ final class InventoryCopies {
 
     private final FullMode plugin;
     private final Path dir;
+    /** Runs a file write off the server thread. */
+    private final java.util.concurrent.Executor async;
+    /** Writes a file atomically (temporary file, then moved over the old one). */
+    private final Writer files;
+    /** The newest copy of each player that is not on disk yet; a write takes it out. */
+    private final java.util.Map<UUID, byte[]> pending = new java.util.concurrent.ConcurrentHashMap<>();
 
-    InventoryCopies(FullMode plugin, Path dir) { this.plugin = plugin; this.dir = dir; }
+    /** How a copy reaches the disk: atomically, through Core's {@code data().files()}. */
+    interface Writer { void write(Path file, byte[] bytes) throws IOException; }
+
+    InventoryCopies(FullMode plugin, Path dir) {
+        this(plugin, dir, work -> plugin.tasks().async(work), (file, bytes) -> plugin.core().data().files().write(file, bytes));
+    }
+
+    InventoryCopies(FullMode plugin, Path dir, java.util.concurrent.Executor async, Writer files) {
+        this.plugin = plugin; this.dir = dir; this.async = async; this.files = files;
+    }
 
     boolean saving() { return plugin.owner().getConfig().getBoolean(SWITCH, true); }
 
@@ -48,30 +61,65 @@ final class InventoryCopies {
         return new Copy(-1, inv.getStorageContents(), inv.getArmorContents(), inv.getItemInOffHand(), p.getEnderChest().getStorageContents());
     }
 
-    /** Saves the player's state to {@code inventories/<uuid>.yml} (written to a temporary file, then moved over the old one). */
+    /**
+     * Saves the player's state to {@code inventories/<uuid>.yml}: the items are read and turned into text on the
+     * calling (the player's) thread, the file is written off the server thread, atomically.
+     */
     void save(Player p) {
         if (!saving()) return;
-        try { write(dir, p.getUniqueId(), live(p), System.currentTimeMillis()); }
-        catch (IOException | RuntimeException failure) { plugin.owner().getLogger().log(Level.WARNING, "Inventory copy of " + p.getName() + " not saved", failure); }
+        try { queue(p.getUniqueId(), text(live(p), System.currentTimeMillis())); }
+        catch (RuntimeException failure) { plugin.owner().getLogger().log(Level.WARNING, "Inventory copy of " + p.getName() + " not saved", failure); }
     }
 
-    static void write(Path dir, UUID id, Copy copy, long now) throws IOException {
+    /** Saves the player's state at once on this thread (shutdown: no later task would run). */
+    void saveNow(Player p) {
+        if (!saving()) return;
+        try {
+            pending.remove(p.getUniqueId());
+            synchronized (this) { files.write(file(p.getUniqueId()), text(live(p), System.currentTimeMillis()).getBytes(StandardCharsets.UTF_8)); }
+        } catch (IOException | RuntimeException failure) { plugin.owner().getLogger().log(Level.WARNING, "Inventory copy of " + p.getName() + " not saved", failure); }
+    }
+
+    /** Remembers the text as the player's newest copy and writes it in the background. */
+    void queue(UUID id, String text) {
+        pending.put(id, text.getBytes(StandardCharsets.UTF_8));
+        async.execute(() -> writePending(id));
+    }
+
+    /** Writes the newest copy of a player if it is still waiting; one write at a time, so an older copy never wins. */
+    private synchronized void writePending(UUID id) {
+        byte[] bytes = pending.remove(id);
+        if (bytes == null) return;   // a later write already took the newest copy
+        try { files.write(file(id), bytes); }
+        catch (IOException | RuntimeException failure) { plugin.owner().getLogger().log(Level.WARNING, "Inventory copy " + id + " not saved", failure); }
+    }
+
+    /** Writes every waiting copy now (shutdown). */
+    void flush() { for (UUID id : java.util.List.copyOf(pending.keySet())) writePending(id); }
+
+    private Path file(UUID id) { return dir.resolve(id + ".yml"); }
+
+    /** Whether there is a saved copy, without reading it. */
+    boolean has(UUID id) { return pending.containsKey(id) || Files.isRegularFile(file(id)); }
+
+    static String text(Copy copy, long now) {
         YamlConfiguration y = new YamlConfiguration();
         y.set("saved", now);
         y.set("storage", List.of(nonNull(copy.storage())));
         y.set("armor", List.of(nonNull(copy.armor())));
         y.set("offhand", copy.offhand() == null ? air() : copy.offhand());
         y.set("ender", List.of(nonNull(copy.ender())));
-        Files.createDirectories(dir);
-        Path target = dir.resolve(id + ".yml");
-        Path tmp = dir.resolve(id + ".yml.tmp");
-        Files.writeString(tmp, y.saveToString(), StandardCharsets.UTF_8);
-        try { Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
-        catch (AtomicMoveNotSupportedException noAtomic) { Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING); }
+        return y.saveToString();
     }
 
     /** The saved copy, or null when there is none (or it cannot be read). */
-    Copy load(UUID id) { return read(dir, id, plugin.owner().getLogger()); }
+    Copy load(UUID id) {
+        flushOne(id);
+        return read(dir, id, plugin.owner().getLogger());
+    }
+
+    /** A copy that is still waiting is written first, so the view never shows an older one. */
+    private void flushOne(UUID id) { if (pending.containsKey(id)) writePending(id); }
 
     static Copy read(Path dir, UUID id, java.util.logging.Logger log) {
         File f = dir.resolve(id + ".yml").toFile();
