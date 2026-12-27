@@ -8,7 +8,15 @@
     "it": "Scegli cosa può cambiare Vystorm Control nel gioco. I menu di amministrazione restano comunque disponibili.",
     "pt_br": "Escolha o que o Vystorm Control pode mudar no jogo. Os menus de administração continuam disponíveis de qualquer forma.",
     "ru": "Выберите, что Vystorm Control может менять в игре. Меню администратора доступны в любом случае.",
-    "zh_cn": "选择 Vystorm Control 可以改变游戏中的哪些内容。管理菜单始终可用。"
+    "zh_cn": "选择 Vystorm Control 可以改变游戏中的哪些内容。管理菜单始终可用。",
+    "nl": "Kies wat Vystorm Control in het spel mag wijzigen. De beheermenu's blijven in beide gevallen beschikbaar.",
+    "pl": "Wybierz, co Vystorm Control może zmieniać w grze. Menu administracyjne pozostają dostępne w obu przypadkach.",
+    "id": "Pilih apa yang boleh diubah Vystorm Control di dalam game. Menu admin tetap tersedia dalam kedua kasus.",
+    "ja": "Vystorm Controlにゲーム内で変更を許可する項目を選びます。管理メニューはどちらでも使えます。",
+    "ko": "Vystorm Control이 게임에서 바꿀 수 있는 것을 고릅니다. 관리 메뉴는 어느 쪽이든 쓸 수 있습니다.",
+    "tr": "Vystorm Control'ün oyunda neyi değiştirebileceğini seç. Yönetici menüleri her iki durumda da kullanılabilir kalır.",
+    "vi": "Chọn những gì Vystorm Control được phép thay đổi trong trò chơi. Menu quản trị vẫn dùng được trong cả hai trường hợp.",
+    "el": "Διάλεξε τι μπορεί να αλλάζει το Vystorm Control στο παιχνίδι. Τα μενού διαχείρισης παραμένουν διαθέσιμα και στις δύο περιπτώσεις."
   },
   "gameplay": {
     "groups": [
@@ -22,7 +30,15 @@
           "it": "Difficoltà per giocatore",
           "pt_br": "Dificuldade por jogador",
           "ru": "Сложность для каждого игрока",
-          "zh_cn": "按玩家设置难度"
+          "zh_cn": "按玩家设置难度",
+          "nl": "Moeilijkheid per speler",
+          "pl": "Trudność dla gracza",
+          "id": "Kesulitan per pemain",
+          "ja": "プレイヤー別難易度",
+          "ko": "플레이어별 난이도",
+          "tr": "Oyuncu başına zorluk",
+          "vi": "Độ khó theo người chơi",
+          "el": "Δυσκολία ανά παίκτη"
         },
         "description": {
           "en": "Every player picks a difficulty profile with /vdifficulty, and worlds can get a base profile: mob health and damage, fall, fire and hunger damage, what is kept on death and the XP from kills follow the profile. Regions of other plugins can force a profile, and the profile feeds Core's player threat.",
@@ -32,7 +48,15 @@
           "it": "Ogni giocatore sceglie un profilo di difficoltà con /vdifficulty e i mondi possono avere un profilo di base: vita e danni delle creature, danni da caduta, fuoco e fame, ciò che si tiene alla morte e i PE delle uccisioni seguono il profilo. Le regioni di altri plugin possono imporre un profilo e il profilo alimenta la minaccia del giocatore di Core.",
           "pt_br": "Cada jogador escolhe um perfil de dificuldade com /vdifficulty e os mundos podem ter um perfil base: vida e dano das criaturas, dano de queda, fogo e fome, o que se mantém ao morrer e o XP das abates seguem o perfil. Regiões de outros plugins podem impor um perfil, e o perfil alimenta a ameaça do jogador do Core.",
           "ru": "Каждый игрок выбирает профиль сложности командой /vdifficulty, а мирам можно задать базовый профиль: здоровье и урон мобов, урон от падения, огня и голода, что сохраняется после смерти, и опыт за убийства зависят от профиля. Регионы других плагинов могут навязать профиль, а профиль влияет на угрозу игрока в Core.",
-          "zh_cn": "每位玩家可用 /vdifficulty 选择难度档案，世界也可设定基础档案：生物的生命与伤害、摔落、火焰和饥饿伤害、死亡时保留的物品以及击杀经验都按档案计算。其他插件的区域可以强制指定档案，档案也会计入 Core 的玩家威胁值。"
+          "zh_cn": "每位玩家可用 /vdifficulty 选择难度档案，世界也可设定基础档案：生物的生命与伤害、摔落、火焰和饥饿伤害、死亡时保留的物品以及击杀经验都按档案计算。其他插件的区域可以强制指定档案，档案也会计入 Core 的玩家威胁值。",
+          "nl": "Elke speler kiest met /vdifficulty een moeilijkheidsprofiel en werelden kunnen een basisprofiel krijgen: leven en schade van mobs, val-, vuur- en hongerschade, wat bij de dood behouden blijft en de XP uit kills volgen het profiel. Regio's van andere plugins kunnen een profiel afdwingen en het profiel voedt de spelerbedreiging van Core.",
+          "pl": "Każdy gracz wybiera profil trudności komendą /vdifficulty, a światy mogą dostać profil bazowy: zdrowie i obrażenia mobów, obrażenia od upadku, ognia i głodu, to, co zostaje po śmierci, i XP z zabójstw zależą od profilu. Regiony innych wtyczek mogą wymusić profil, a profil zasila zagrożenie gracza w Core.",
+          "id": "Setiap pemain memilih profil kesulitan dengan /vdifficulty, dan dunia bisa mendapat profil dasar: darah dan kerusakan mob, kerusakan jatuh, api, dan lapar, apa yang disimpan saat mati, serta XP dari kill mengikuti profil. Wilayah plugin lain bisa memaksakan profil, dan profil mengisi ancaman pemain Core.",
+          "ja": "各プレイヤーは/vdifficultyで難易度プロファイルを選び、ワールドには基準プロファイルを設定できます。モブの体力とダメージ、落下・火・空腹のダメージ、死亡時に保持するもの、キルの経験値がプロファイルに従います。他プラグインのリージョンがプロファイルを強制でき、プロファイルはCoreのプレイヤー脅威度に反映されます。",
+          "ko": "각 플레이어는 /vdifficulty로 난이도 프로필을 고르고, 월드에는 기본 프로필을 줄 수 있습니다. 몹의 체력과 피해, 낙하·화염·허기 피해, 사망 시 유지하는 것, 처치 경험치가 프로필을 따릅니다. 다른 플러그인의 지역이 프로필을 강제할 수 있고, 프로필은 Core의 플레이어 위협도에 반영됩니다.",
+          "tr": "Her oyuncu /vdifficulty ile bir zorluk profili seçer ve dünyalara taban profil verilebilir: yaratık canı ve hasarı, düşme, ateş ve açlık hasarı, ölümde korunanlar ve öldürmelerden gelen XP profili izler. Diğer eklentilerin bölgeleri bir profili zorlayabilir ve profil Core'un oyuncu tehdidini besler.",
+          "vi": "Mỗi người chơi chọn một hồ sơ độ khó bằng /vdifficulty, và thế giới có thể có hồ sơ gốc: máu và sát thương của mob, sát thương rơi, lửa và đói, những gì giữ lại khi chết và XP từ hạ gục đều theo hồ sơ. Khu vực của plugin khác có thể ép một hồ sơ, và hồ sơ đưa vào mức đe dọa người chơi của Core.",
+          "el": "Κάθε παίκτης επιλέγει προφίλ δυσκολίας με /vdifficulty και οι κόσμοι μπορούν να πάρουν βασικό προφίλ: η ζωή και η ζημιά των πλασμάτων, η ζημιά πτώσης, φωτιάς και πείνας, ό,τι κρατιέται στον θάνατο και το XP από θανατώσεις ακολουθούν το προφίλ. Περιοχές άλλων πρόσθετων μπορούν να επιβάλουν προφίλ και το προφίλ τροφοδοτεί την απειλή παίκτη του Core."
         },
         "recommended": true,
         "switches": ["difficulty.enabled", "difficulty.player-choice.enabled", "difficulty.mob-attributes.enabled",
@@ -49,7 +73,15 @@
           "it": "Mantieni l’inventario come opzione personale",
           "pt_br": "Manter inventário como opção pessoal",
           "ru": "Сохранение инвентаря как личная опция",
-          "zh_cn": "保留物品栏作为个人选项"
+          "zh_cn": "保留物品栏作为个人选项",
+          "nl": "Inventaris behouden als persoonlijke optie",
+          "pl": "Zachowanie ekwipunku jako osobista opcja",
+          "id": "Simpan inventaris sebagai opsi pribadi",
+          "ja": "インベントリ保持を個人オプションに",
+          "ko": "인벤토리 유지를 개인 옵션으로",
+          "tr": "Envanteri koruma kişisel seçenek olarak",
+          "vi": "Giữ túi đồ như tùy chọn cá nhân",
+          "el": "Διατήρηση αποθέματος ως προσωπική επιλογή"
         },
         "description": {
           "en": "Players may switch keep inventory on for themselves in worlds that allow it; their kills then give at most normal XP. Needs difficulty per player.",
@@ -59,7 +91,15 @@
           "it": "I giocatori possono attivare per sé il mantenimento dell’inventario nei mondi che lo consentono; le loro uccisioni danno allora al massimo i PE normali. Richiede la difficoltà per giocatore.",
           "pt_br": "Os jogadores podem ligar para si mesmos a manutenção do inventário nos mundos que permitem; seus abates então dão no máximo o XP normal. Precisa da dificuldade por jogador.",
           "ru": "Игроки могут сами включить сохранение инвентаря в мирах, где это разрешено; тогда их убийства дают не больше обычного опыта. Нужна сложность для каждого игрока.",
-          "zh_cn": "在允许的世界中，玩家可为自己开启死亡不掉落；此时其击杀最多获得普通经验。需要开启按玩家设置难度。"
+          "zh_cn": "在允许的世界中，玩家可为自己开启死亡不掉落；此时其击杀最多获得普通经验。需要开启按玩家设置难度。",
+          "nl": "Spelers mogen in werelden die het toestaan voor zichzelf inventaris behouden inschakelen; hun kills geven dan hoogstens normale XP. Vereist moeilijkheid per speler.",
+          "pl": "Gracze mogą w światach, które na to pozwalają, włączyć sobie zachowanie ekwipunku; ich zabójstwa dają wtedy najwyżej normalne XP. Wymaga trudności dla gracza.",
+          "id": "Pemain boleh menyalakan simpan inventaris untuk dirinya sendiri di dunia yang mengizinkan; kill-nya lalu memberi paling banyak XP normal. Butuh kesulitan per pemain.",
+          "ja": "許可されたワールドでは、プレイヤーが自分用にインベントリ保持をオンにできます。その場合キルの経験値は通常までです。プレイヤー別難易度が必要です。",
+          "ko": "허용된 월드에서는 플레이어가 자신에게 인벤토리 유지를 켤 수 있습니다. 그 경우 처치 경험치는 최대 보통 수준입니다. 플레이어별 난이도가 필요합니다.",
+          "tr": "Oyuncular izin veren dünyalarda kendileri için envanteri korumayı açabilir; öldürmeleri o zaman en çok normal XP verir. Oyuncu başına zorluk gerekir.",
+          "vi": "Người chơi có thể tự bật giữ túi đồ cho mình ở các thế giới cho phép; khi đó hạ gục chỉ cho tối đa XP bình thường. Cần độ khó theo người chơi.",
+          "el": "Οι παίκτες μπορούν σε κόσμους που το επιτρέπουν να ενεργοποιήσουν για τον εαυτό τους τη διατήρηση αποθέματος· οι θανατώσεις τους δίνουν τότε το πολύ κανονικό XP. Θέλει δυσκολία ανά παίκτη."
         },
         "recommended": false,
         "switches": ["difficulty.keep-inventory.enabled"]
@@ -74,7 +114,15 @@
           "it": "Durata di giorno e notte",
           "pt_br": "Duração do dia e da noite",
           "ru": "Длина дня и ночи",
-          "zh_cn": "昼夜时长"
+          "zh_cn": "昼夜时长",
+          "nl": "Duur van dag en nacht",
+          "pl": "Długość dnia i nocy",
+          "id": "Lama siang dan malam",
+          "ja": "昼夜の長さ",
+          "ko": "낮밤 길이",
+          "tr": "Gündüz ve gece uzunluğu",
+          "vi": "Độ dài ngày và đêm",
+          "el": "Διάρκεια ημέρας και νύχτας"
         },
         "description": {
           "en": "Worlds can get a day or night length other than vanilla's 10 + 10 minutes (World menu > Time); Control then runs their clock itself. Off: every world runs at vanilla speed, the chosen lengths stay saved.",
@@ -84,7 +132,15 @@
           "it": "I mondi possono avere una durata del giorno o della notte diversa dai 10 + 10 minuti di vanilla (menu Mondo > Tempo); Control fa allora girare il loro orologio. Disattivo: ogni mondo va alla velocità vanilla, le durate scelte restano salvate.",
           "pt_br": "Os mundos podem ter uma duração de dia ou noite diferente dos 10 + 10 minutos do vanilla (menu Mundo > Tempo); o Control então controla o relógio deles. Desligado: todo mundo roda na velocidade vanilla, as durações escolhidas ficam salvas.",
           "ru": "Мирам можно задать длину дня или ночи, отличную от ванильных 10 + 10 минут (меню мира > Время); тогда Control сам ведёт их часы. Выкл.: все миры идут с ванильной скоростью, выбранные длины сохраняются.",
-          "zh_cn": "世界可以使用不同于原版 10 + 10 分钟的昼夜时长（世界菜单 > 时间），由 Control 自行推进时钟。关闭时所有世界按原版速度运行，已选时长仍会保存。"
+          "zh_cn": "世界可以使用不同于原版 10 + 10 分钟的昼夜时长（世界菜单 > 时间），由 Control 自行推进时钟。关闭时所有世界按原版速度运行，已选时长仍会保存。",
+          "nl": "Werelden kunnen een andere dag- of nachtduur krijgen dan de 10 + 10 minuten van vanilla (Wereldmenu > Tijd); Control laat hun klok dan zelf lopen. Uit: elke wereld loopt op vanilla-tempo, de gekozen duur blijft bewaard.",
+          "pl": "Światy mogą dostać inną długość dnia lub nocy niż 10 + 10 minut w vanilla (menu Świat > Czas); Control prowadzi wtedy ich zegar sam. Wył.: każdy świat działa w tempie vanilla, wybrane długości pozostają zapisane.",
+          "id": "Dunia bisa mendapat lama siang atau malam selain 10 + 10 menit vanilla (menu Dunia > Waktu); Control lalu menjalankan jamnya sendiri. Mati: semua dunia berjalan dengan kecepatan vanilla, lama yang dipilih tetap tersimpan.",
+          "ja": "ワールドにバニラの10+10分とは違う昼や夜の長さを設定できます(ワールドメニュー > 時間)。その場合Controlが時計を進めます。オフ: 全ワールドがバニラの速さで動き、選んだ長さは保存されたままです。",
+          "ko": "월드에 바닐라의 10+10분과 다른 낮 또는 밤 길이를 줄 수 있습니다(월드 메뉴 > 시간). 그러면 Control이 시계를 직접 돌립니다. 꺼짐: 모든 월드가 바닐라 속도로 돌고 고른 길이는 저장된 채로 남습니다.",
+          "tr": "Dünyalara vanilla'nın 10 + 10 dakikasından farklı bir gündüz ya da gece uzunluğu verilebilir (Dünya menüsü > Zaman); Control o zaman saatlerini kendisi işletir. Kapalı: her dünya vanilla hızında çalışır, seçilen uzunluklar kayıtlı kalır.",
+          "vi": "Thế giới có thể có độ dài ngày hoặc đêm khác 10 + 10 phút của vanilla (menu Thế giới > Thời gian); khi đó Control tự chạy đồng hồ của chúng. Tắt: mọi thế giới chạy tốc độ vanilla, các độ dài đã chọn vẫn được lưu.",
+          "el": "Οι κόσμοι μπορούν να πάρουν διάρκεια ημέρας ή νύχτας διαφορετική από τα 10 + 10 λεπτά του vanilla (μενού Κόσμος > Ώρα)· το Control τρέχει τότε το ρολόι τους μόνο του. Ανενεργό: κάθε κόσμος τρέχει με ταχύτητα vanilla, οι επιλεγμένες διάρκειες μένουν αποθηκευμένες."
         },
         "recommended": true,
         "switches": ["day-length"]

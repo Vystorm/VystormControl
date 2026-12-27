@@ -253,7 +253,7 @@ public final class FullMode implements Listener {
             DifficultyPart.declareSettings(core.settings().config(), owner, lang, !standalone);
             for (String key : OWN_SWITCHES)
                 core.settings().config().feature(owner, key, lang.ref("switch-names." + key), lang.ref("switches." + key));
-        } catch (RuntimeException failure) { owner.getLogger().fine("Config editor not registered: " + failure); }
+        } catch (RuntimeException failure) { owner.getLogger().warning("Config editor not registered, so /vadmin config cannot show or change Control's settings: " + failure); }
         menus().loadFavourites();
         actions = new WorldActions(this);
         playerActions = new PlayerActions(this);
@@ -300,7 +300,20 @@ public final class FullMode implements Listener {
                 + (worlds.plugin() != null ? ", Vystorm Worlds linked" : "") + ".");
     }
 
+    /**
+     * Whether an open inventory is one of this plugin's chest menus (Control chest, difficulty menus or any later one):
+     * its holder is a class of this plugin. Internal, not API.
+     */
+    static boolean ownMenu(Object holder) {
+        return holder != null && holder.getClass().getName().startsWith("at.esoren.vystormcontrol.");
+    }
+
     public void onDisable() {
+        var inventory = core == null ? null : core.compat().inventory();
+        if (inventory != null) for (Player p : List.copyOf(Bukkit.getOnlinePlayers())) {
+            if (!Vystorm.vystorm_core.schedule.TaskGroup.owns(p)) continue; // Folia: players are kicked before plugins stop
+            if (ownMenu(inventory.top(p.getOpenInventory()).getHolder())) p.closeInventory();   // the icons of a menu left open could be taken out
+        }
         InventoryCopies copies = inventoryCopies;
         // Folia: only players this thread owns; the others were saved when they left or by their own region
         if (copies != null) {

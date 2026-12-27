@@ -91,7 +91,7 @@ final class PlayerMenu {
                         plugin.tasks().entity(viewer, () -> { if (viewer.isOnline()) open(viewer, id, name); });
                         return Vystorm.vystorm_core.playermenu.PlayerMenu.Result.CLOSE;
                     }).build());
-        } catch (RuntimeException | LinkageError failure) { plugin.owner().getLogger().fine("Player menu entry not registered: " + failure); }
+        } catch (RuntimeException | LinkageError failure) { plugin.owner().getLogger().warning("Player menu entry not registered, so sneak + right-click on a player shows no admin actions: " + failure); }
     }
 
     /** A UUID argument chooses the target (the name comes from the server or Core's known players). */

@@ -103,6 +103,6 @@ final class FullModeSetup {
             fm.core.admin().register(fm.owner, new Vystorm.vystorm_core._uiMethods.admin.AdminModule("control", fm.lang.ref("admin.title"), fm.owner.getName(), "vcontrol",
                     DashboardGate.NODE, "vcontrol",
                     List.of(new Vystorm.vystorm_core._uiMethods.admin.AdminAction("log", fm.lang.ref("admin.log"), Section.LOG.node, "log", "[filter]", "spawn_phantoms", false))));
-        } catch (RuntimeException failure) { fm.owner.getLogger().fine("Admin module not registered: " + failure); }
+        } catch (RuntimeException failure) { fm.owner.getLogger().warning("Admin module not registered, so /vadmin has no Control page: " + failure); }
     }
 }
